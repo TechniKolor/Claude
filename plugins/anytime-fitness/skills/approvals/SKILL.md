@@ -9,14 +9,16 @@ Every change that goes live, spends money, or contacts anyone goes through the `
 
 ## The loop
 1. **Draft** the change. Check any copy with `check_copy` first and fix problems yourself.
-2. **Propose**: call `propose_action`. It returns one of:
+2. **Propose**: call `propose_action` with a task type from `club_get` / `task_types`. If a budget change is bigger than the daily change limit, call `plan_budget_steps` first and propose only the first step. It returns one of these (plus any `warnings`, which you must show the owner):
    - `blocked` — a rule was broken (cap, change limit, banned word, missing disclaimer). Don't do it. Tell the owner what broke and offer a fixed version.
    - `auto_approved` — an autopilot rule the owner set covers it. Do it, then tell the owner "done on autopilot" with the details.
    - `pending_approval` — ask the owner.
 3. **Ask** in one short message: what, where (campaign name), before → after, monthly spend impact, and "Approve?" Nothing else bundled in.
 4. **Only on a clear yes** to that exact change ("yes", "go", "approve", "do it"), call `approve_action` with their words in `approval_quote`. A yes to something else, silence, or "maybe" is not a yes. On a no, call `reject_action`.
-5. **Do it** in Chrome (or stop at the final click if the club is in dry run).
-6. **Record** with `record_result`: outcome, IDs, and what you saw.
+5. **Do it** in Chrome. If the club is in dry run, follow the `dry_run_note` that `propose_action` returned exactly. On sites that auto-save, like Meta, dry run is **look only**: never touch a field, because a draft is a change.
+6. **Record** with `record_result`: outcome, IDs, what you saw, and `evidence_files` (screenshot paths). The server copies them into the club's evidence folder.
+
+Never publish anything that the owner didn't approve. If the object you're changing has other unpublished edits, stop and show the owner before publishing.
 
 ## Pre-approval (the owner sets it up front)
 During `/club-setup` the owner can pre-approve task types with limits, e.g. "budget changes up to 15% and never above $60/day". Save each with `autopilot_set` (enabled true, the limits, and their words as `approval_quote`).
