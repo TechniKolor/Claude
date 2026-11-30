@@ -6,8 +6,8 @@
     {
       "name": "anytime-fitness",
       "source": "./plugins/anytime-fitness",
-      "description": "AI marketing team for an Anytime Fitness club: Meta Ads, Google Ads, Business Profile, national campaigns, social, Club OS — with budget caps, approvals and autopilot. (Spike build)",
-      "version": "0.1.0"
+      "description": "AI marketing team for an Anytime Fitness club: Meta Ads, Google Ads, Business Profile, national campaigns, social, Club OS — with budget caps, approvals and autopilot. (Preview)",
+      "version": "0.2.0"
     }
   ]
 }
