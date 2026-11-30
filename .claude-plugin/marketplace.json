@@ -1,0 +1,13 @@
+{
+  "name": "technikolor-media",
+  "owner": { "name": "Technikolor Media", "url": "https://www.technikolormedia.com" },
+  "metadata": { "description": "Claude plugins from Technikolor Media for Anytime Fitness franchisees in Canada." },
+  "plugins": [
+    {
+      "name": "anytime-fitness",
+      "source": "./plugins/anytime-fitness",
+      "description": "AI marketing team for an Anytime Fitness club: Meta Ads, Google Ads, Business Profile, national campaigns, social, Club OS — with budget caps, approvals and autopilot. (Spike build)",
+      "version": "0.1.0"
+    }
+  ]
+}
