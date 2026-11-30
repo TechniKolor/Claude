@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Smoke tests for the technikolor-core MCP server. Run: python3 -I core/test_server.py
+Drives the real server over stdio with a throwaway data folder. Zero dependencies."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SERVER = os.path.join(HERE, "server.py")
+FAILS = []
+
+
+class Server:
+    def __init__(self, data):
+        self.p = subprocess.Popen([sys.executable, "-I", SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  text=True, env={**os.environ, "TECHNIKOLOR_AF_DATA": data})
+        self.n = 0
+        self.rpc("initialize", {"protocolVersion": "2025-06-18"})
+
+    def rpc(self, method, params=None):
+        self.n += 1
+        self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params or {}}) + "\n")
+        self.p.stdin.flush()
+        return json.loads(self.p.stdout.readline())
+
+    def call(self, _tool, **a):
+        r = self.rpc("tools/call", {"name": _tool, "arguments": a})["result"]
+        t = r["content"][0]["text"]
+        return {"error": t} if r.get("isError") else json.loads(t)
+
+    def close(self):
+        self.p.stdin.close()
+        self.p.wait()
+
+
+def check(name, cond):
+    print(("PASS " if cond else "FAIL ") + name)
+    if not cond:
+        FAILS.append(name)
+
+
+def main():
+    with tempfile.TemporaryDirectory() as data:
+        s = Server(data)
+        C = "test-club"
+        tools = [t["name"] for t in s.rpc("tools/list")["result"]["tools"]]
+        check("lists new tools", {"task_types", "plan_budget_steps", "pace_check"} <= set(tools))
+
+        s.call("club_setup", club_id=C, name="Test", monthly_caps={"meta": 1500}, max_daily_change_pct=20, dry_run=True,
+               campaigns={"111": {"name": "Ad set A", "channel": "meta", "intended_daily_budget": 50}})
+        prof = s.call("club_get", club_id=C)
+        check("club_get has alerts, task types, evidence dir",
+              prof["alerts"]["frequency_max"] == 3.0 and "meta.creative_settings" in prof["task_types"]
+              and os.path.isdir(prof["evidence_dir"]))
+
+        # rules
+        r = s.call("propose_action", club_id=C, channel="meta", task_type="meta.budget_change", summary="x",
+                   changes={"current_daily_budget": 30, "new_daily_budget": 60})
+        check("blocks cap + change limit", r["status"] == "blocked" and len(r["violations"]) == 2)
+        r = s.call("propose_action", club_id=C, channel="meta", task_type="meta.edit_copy", summary="x",
+                   changes={"ad_copy": "Guaranteed results! Join for $0"})
+        check("blocks banned words + missing disclaimer", r["status"] == "blocked")
+        r = s.call("propose_action", club_id=C, channel="meta", task_type="meta.budget_change", summary="x",
+                   changes={"current_daily_budget": 40, "new_daily_budget": 48, "days_remaining": 10})
+        check("exactly 20% is allowed", r["status"] == "pending_approval")
+        check("meta dry run note is look-only", "LOOK ONLY" in r.get("dry_run_note", ""))
+        r = s.call("propose_action", club_id=C, channel="meta", task_type="meta.budget_change", summary="x",
+                   changes={"current_daily_budget": 40, "new_daily_budget": 48, "max_daily_spend": 84,
+                            "other_unpublished_edits": True})
+        check("warns on max daily spend + unpublished edits", len(r["warnings"]) == 2 and r["status"] == "pending_approval")
+        r = s.call("propose_action", club_id=C, channel="meta", task_type="meta.made_up", summary="x", changes={})
+        check("warns on unknown task type", any("Unknown task type" in w for w in r["warnings"]))
+
+        # budget steps
+        st = s.call("plan_budget_steps", club_id=C, current_daily_budget=80, target_daily_budget=100)
+        check("80 -> 100 steps = [96, 100]", st["steps"] == [96.0, 100.0])
+        st = s.call("plan_budget_steps", club_id=C, current_daily_budget=100, target_daily_budget=50)
+        steps, prev, ok = st["steps"], 100.0, True
+        for x in steps:
+            ok = ok and abs(x - prev) / prev <= 0.2 + 1e-9
+            prev = x
+        check("100 -> 50 steps all within 20% and end at 50", ok and steps[-1] == 50.0)
+        st = s.call("plan_budget_steps", club_id=C, current_daily_budget=3, target_daily_budget=10)
+        steps, prev, ok = st["steps"], 3.0, True
+        for x in steps:
+            ok = ok and abs(x - prev) / prev <= 0.2 + 1e-9
+            prev = x
+        check("small budgets (3 -> 10) stay within 20%", ok and steps[-1] == 10.0)
+
+        # pace check
+        pc = s.call("pace_check", club_id=C, days_left_in_month=10, observations=[
+            {"id": "111", "name": "Ad set A", "channel": "meta", "live_daily_budget": 40, "max_daily_spend": 70,
+             "month_spend": 900, "frequency": 3.4, "cost_per_result_change_pct": 35, "ctr_change_pct": -10}])
+        f = " | ".join(pc["flags"])
+        check("pace flags budget mismatch", "intended $50.00" in f)
+        check("pace flags frequency + cost per result", "frequency" in f and "cost per result" in f)
+        check("pace flags cap at max daily spend", "maximum daily spend" in f or "over 90%" in f)
+        check("pace ignores small CTR drop", "CTR" not in f)
+
+        # approvals, dry run, evidence, autopilot
+        check("approve needs quote", "error" in s.call("approve_action", club_id=C, action_id="x", approval_quote=""))
+        ev = os.path.join(data, "shot.png")
+        open(ev, "wb").write(b"png")
+        offer = None
+        for i in range(3):
+            a = s.call("propose_action", club_id=C, channel="meta", task_type="meta.budget_change", summary=f"r{i}",
+                       changes={"current_daily_budget": 30, "new_daily_budget": 33})
+            check(f"cannot record before approval #{i + 1}",
+                  "error" in s.call("record_result", club_id=C, action_id=a["id"], outcome="dry_run"))
+            ap = s.call("approve_action", club_id=C, action_id=a["id"], approval_quote="yes")
+            offer = ap.get("autopilot_offer")
+            check(f"'done' refused in dry run #{i + 1}",
+                  "error" in s.call("record_result", club_id=C, action_id=a["id"], outcome="done"))
+            rr = s.call("record_result", club_id=C, action_id=a["id"], outcome="dry_run", evidence_files=[ev])
+            check(f"evidence copied #{i + 1}", len(rr["evidence_files"]) == 1 and os.path.isfile(rr["evidence_files"][0]))
+        check("autopilot offered after 3 approvals", bool(offer))
+        check("autopilot needs quote", "error" in s.call("autopilot_set", club_id=C, task_type="meta.budget_change", enabled=True))
+        s.call("autopilot_set", club_id=C, task_type="meta.budget_change", enabled=True, max_change_pct=15,
+               max_daily_budget=40, approval_quote="yes")
+        r = s.call("propose_action", club_id=C, channel="meta", task_type="meta.budget_change", summary="small",
+                   changes={"current_daily_budget": 33, "new_daily_budget": 36})
+        check("autopilot covers small change", r["status"] == "auto_approved")
+        r = s.call("propose_action", club_id=C, channel="meta", task_type="meta.budget_change", summary="big",
+                   changes={"current_daily_budget": 38, "new_daily_budget": 42})
+        check("autopilot stops above its max", r["status"] == "pending_approval")
+        check("weekly report builds", "Autopilot rules on" in s.call("weekly_report", club_id=C)["markdown"])
+        s.close()
+
+    print(f"\n{'ALL PASSED' if not FAILS else str(len(FAILS)) + ' FAILED'}")
+    sys.exit(1 if FAILS else 0)
+
+
+if __name__ == "__main__":
+    main()
