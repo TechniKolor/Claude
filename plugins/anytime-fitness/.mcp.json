@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "technikolor-core": {
-      "command": "python3",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/core/server.py"]
+      "command": "${CLAUDE_PLUGIN_ROOT}/core/bin/${OS:-darwin}/technikolor-core",
+      "args": []
     }
   }
 }

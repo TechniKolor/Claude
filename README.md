@@ -21,14 +21,30 @@ More agents are coming: Google Ads, Business Profile, national campaign roll-out
 
 Then start a new session and run `/club-setup`. You need Claude in Chrome connected, and you sign in to each service yourself. The agents never handle passwords or two-factor codes.
 
-Requires Python 3 for now (preview).
+Nothing else to install: the core ships as a small self-contained program for macOS 13 or later (Apple silicon and Intel) and Windows 10 or later. You don't need Python or Node.
+
+**Updating from 0.2.x:** run `/plugin marketplace update technikolor-media`, then `/plugin uninstall anytime-fitness@technikolor-media` and `/plugin install anytime-fitness@technikolor-media`, and start a new session. Club profiles, approvals and logs in `~/.technikolor-af/` carry over as they are.
+
+To check the core is running, type `/mcp` in a session: `plugin:anytime-fitness:technikolor-core` should show as connected.
 
 ### Development
 
-Core tests: `python3 -I plugins/anytime-fitness/core/test_server.py`
+The core is written in Go using only the standard library (`plugins/anytime-fitness/core`):
+
+- `af/`: the engine (club profiles, rules, approvals, autopilot, action log). It has no transport code, so a hosted server can reuse it.
+- `mcp/`: the MCP JSON-RPC handler and stdio loop.
+- `cmd/technikolor-core/`: the program the plugin runs.
+- `bin/`: the built binaries that ship in the plugin. `.mcp.json` picks `bin/${OS:-darwin}/`. Windows sets `OS=Windows_NT`; macOS leaves `OS` unset.
+
+Build and test (needs [Go](https://go.dev/dl)): `plugins/anytime-fitness/core/build.sh` runs `go vet` and `go test`, then rebuilds every binary in `bin/`. Commit the rebuilt binaries with the code change.
+
+Smoke test the shipped binary over stdio: `python3 -I plugins/anytime-fitness/core/test_server.py` (optional; you can also pass another server command).
+
+Push with `git`, not GitHub's web upload. The web upload drops the executable bit on `bin/darwin/technikolor-core`, and macOS then won't start the core.
 
 ### Changes
 
+- **0.3.0**: The core is now a self-contained program, so the plugin no longer needs Python. Every tool behaves the same as in 0.2.0, and existing club data carries over.
 - **0.2.0**: Meta dry run is look-only; budget-change steps (`plan_budget_steps`); `pace_check` against intended campaign budgets, the cap at Meta's max daily spend, and alert thresholds; one task-type list (`task_types`); screenshots kept in the club's evidence folder; warnings for unpublished edits; Essential enhancements and multi-advertiser defaults; copy follows the club's language.
 - **0.1.0**: First preview.
 

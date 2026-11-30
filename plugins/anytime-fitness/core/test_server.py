@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Smoke tests for the technikolor-core MCP server. Run: python3 -I core/test_server.py
-Drives the real server over stdio with a throwaway data folder. Zero dependencies."""
+"""Smoke tests for the technikolor-core MCP server, driven over stdio with a throwaway data folder.
+
+Run against the shipped binary for this computer:  python3 -I core/test_server.py
+Run against any other build or server command:     python3 -I core/test_server.py <command> [args...]
+Zero dependencies. The same checks run in-process with `go test ./...` (mcp/smoke_test.go)."""
 import json
 import os
 import subprocess
@@ -8,13 +11,14 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SERVER = os.path.join(HERE, "server.py")
+BIN = os.path.join(HERE, "bin", "Windows_NT" if os.name == "nt" else "darwin", "technikolor-core")
+SERVER_CMD = sys.argv[1:] or [BIN + (".exe" if os.name == "nt" else "")]
 FAILS = []
 
 
 class Server:
     def __init__(self, data):
-        self.p = subprocess.Popen([sys.executable, "-I", SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.p = subprocess.Popen(SERVER_CMD, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   text=True, env={**os.environ, "TECHNIKOLOR_AF_DATA": data})
         self.n = 0
         self.rpc("initialize", {"protocolVersion": "2025-06-18"})

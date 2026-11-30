@@ -1,0 +1,2 @@
+# Shipped executables: never convert line endings or diff as text
+plugins/anytime-fitness/core/bin/** binary
