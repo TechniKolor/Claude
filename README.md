@@ -23,4 +23,13 @@ Then start a new session and run `/club-setup`. You need Claude in Chrome connec
 
 Requires Python 3 for now (preview).
 
+### Development
+
+Core tests: `python3 -I plugins/anytime-fitness/core/test_server.py`
+
+### Changes
+
+- **0.2.0**: Meta dry run is look-only; budget-change steps (`plan_budget_steps`); `pace_check` against intended campaign budgets, the cap at Meta's max daily spend, and alert thresholds; one task-type list (`task_types`); screenshots kept in the club's evidence folder; warnings for unpublished edits; Essential enhancements and multi-advertiser defaults; copy follows the club's language.
+- **0.1.0**: First preview.
+
 Not affiliated with or endorsed by Anytime Fitness, LLC.
