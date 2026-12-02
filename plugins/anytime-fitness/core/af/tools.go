@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -100,6 +101,30 @@ func (e *Engine) clubGet(a Obj) (any, error) {
 	}
 	prof["task_types"] = sortedTaskTypes()
 	return prof, nil
+}
+
+// clubList lists every club with a profile on this computer, so an agent can find its club.
+func (e *Engine) clubList(a Obj) (any, error) {
+	clubs := []any{}
+	entries, err := os.ReadDir(e.DataRoot)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return Obj{"clubs": clubs}, nil
+		}
+		return nil, err
+	}
+	for _, d := range entries {
+		if !d.IsDir() || !clubIDRe.MatchString(d.Name()) || !isFile(filepath.Join(e.DataRoot, d.Name(), "profile.json")) {
+			continue
+		}
+		p, err := e.loadObj(d.Name(), "profile.json")
+		if err != nil {
+			return nil, err
+		}
+		clubs = append(clubs, Obj{"club_id": d.Name(), "name": get(p, "name", nil), "province": get(p, "province", nil),
+			"dry_run": truthy(get(p, "dry_run", true))})
+	}
+	return Obj{"clubs": clubs}, nil
 }
 
 func (e *Engine) taskTypes(a Obj) (any, error) { return TaskTypes, nil }
@@ -293,7 +318,7 @@ func (e *Engine) paceCheck(a Obj) (any, error) {
 		if exp > cp*warnPct/100 {
 			flags = append(flags, fmt.Sprintf("%s: projected month spend $%.0f is over %s%% of the $%.0f cap", ch, exp, pyStr(alerts.M["cap_warn_pct"]), cp))
 		} else if worst > cp {
-			flags = append(flags, fmt.Sprintf("%s: at Meta's maximum daily spend the month could reach $%.0f, over the $%.0f cap", ch, worst, cp))
+			flags = append(flags, fmt.Sprintf("%s: at %s's maximum daily spend the month could reach $%.0f, over the $%.0f cap", ch, channelName(ch), worst, cp))
 		}
 	}
 	if err := e.logEvent(cid, "pace_check", kv{"flags", flags}); err != nil {
@@ -318,9 +343,19 @@ func (e *Engine) checkCopy(a Obj) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	v, err := copyViolations(prof, get(a, "text", ""))
+	text := get(a, "text", "")
+	v, err := copyViolations(prof, text)
 	if err != nil {
 		return nil, err
+	}
+	if f := get(a, "format", nil); truthy(f) {
+		lv, err := lengthViolation(pyStr(f), pyStr(text))
+		if err != nil {
+			return nil, err
+		}
+		if lv != "" {
+			v = append(v, lv)
+		}
 	}
 	return Obj{"ok": len(v) == 0, "violations": v}, nil
 }
@@ -353,13 +388,40 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 	if _, ok := TaskTypes.M[taskType]; !ok {
 		warnings = append(warnings, fmt.Sprintf("Unknown task type '%s'. Known types: %s", taskType, strings.Join(sortedTaskTypes(), ", ")))
 	}
-	for _, k := range []string{"ad_copy", "headline", "post_text", "reply_text", "message_text"} {
+	for _, k := range []string{"ad_copy", "headline", "post_text", "reply_text", "message_text", "title", "description"} {
 		vs, err := copyViolations(prof, get(changes, k, ""))
 		if err != nil {
 			return nil, err
 		}
 		for _, v := range vs {
 			violations = append(violations, k+": "+v)
+		}
+	}
+	for _, lf := range listCopyFields {
+		items, _ := get(changes, lf[0], nil).([]any)
+		for i, it := range items {
+			s, ok := it.(string)
+			if !ok {
+				s = pyStr(it)
+			}
+			key := fmt.Sprintf("%s[%d]: ", lf[0], i)
+			vs, err := copyViolations(prof, s)
+			if err != nil {
+				return nil, err
+			}
+			if lv, _ := lengthViolation(lf[1], s); lv != "" {
+				vs = append(vs, lv)
+			}
+			for _, v := range vs {
+				violations = append(violations, key+v)
+			}
+		}
+	}
+	for _, cf := range channelCopyFields[pyStr(channel)] {
+		if s, ok := get(changes, cf[0], nil).(string); ok {
+			if lv, _ := lengthViolation(cf[1], s); lv != "" {
+				violations = append(violations, cf[0]+": "+lv)
+			}
 		}
 	}
 	bv, bw, pct, err := budgetViolations(prof, channel, changes)

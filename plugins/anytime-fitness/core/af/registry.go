@@ -52,6 +52,7 @@ var Tools = []Tool{
 		"alerts":    desc(tObject, "Override alert thresholds: cost_per_result_rise_pct, ctr_drop_pct, frequency_max, budget_mismatch_pct, cap_warn_pct")}),
 		"club_id"), (*Engine).clubSetup},
 	{"club_get", "Read a club profile, including intended campaign budgets, alert thresholds, task types and the evidence folder.", schema(with(nil), "club_id"), (*Engine).clubGet},
+	{"club_list", "List the clubs set up on this computer (club_id, name, province, dry_run). Use it to find the club: one club, use it; several, ask the owner which.", schema(Obj{}), (*Engine).clubList},
 	{"task_types", "List every task type propose_action understands, with what goes in `changes`.", schema(Obj{}), (*Engine).taskTypes},
 	{"plan_budget_steps", "Split a budget change bigger than the daily change limit into allowed steps (one per day).", schema(with(Obj{
 		"current_daily_budget": tNumber, "target_daily_budget": tNumber}),
@@ -60,12 +61,15 @@ var Tools = []Tool{
 		"days_left_in_month": tNumber,
 		"observations":       Obj{"type": "array", "items": tObject, "description": "Per campaign/ad set: id, name, channel, live_daily_budget, max_daily_spend, month_spend, frequency, cost_per_result_change_pct, ctr_change_pct"}}),
 		"club_id", "observations"), (*Engine).paceCheck},
-	{"check_copy", "Check ad/post/reply/message copy against banned words and offer-disclaimer rules.", schema(with(Obj{"text": tString}), "club_id", "text"), (*Engine).checkCopy},
+	{"check_copy", "Check ad/post/reply/message copy against banned words, offer-disclaimer rules and, with format, the platform's character limit.", schema(with(Obj{
+		"text":   tString,
+		"format": Obj{"type": "string", "enum": copyFormats(), "description": "Optional character limit to check: google_headline 30, google_description 90, google_path 15, youtube_title 100, youtube_description 5000, gbp_post 1500"}}),
+		"club_id", "text"), (*Engine).checkCopy},
 	{"propose_action", "REQUIRED before any change that goes live, spends money, or messages anyone. Runs the rules and returns blocked / pending_approval / auto_approved.", schema(with(Obj{
 		"channel":   Obj{"type": "string", "enum": []string{"meta", "google", "gbp", "social", "youtube", "clubos", "email"}},
 		"task_type": desc(tString, "One of the task_types tool's keys, e.g. meta.budget_change, meta.creative_settings, gbp.review_reply"),
 		"summary":   tString, "target": desc(tString, "Campaign/ad set/post name and ID"),
-		"changes": desc(tObject, "current_daily_budget, new_daily_budget, max_daily_spend, days_remaining, other_unpublished_edits (bool), ad_copy, headline, post_text, reply_text, start, end, ...")}),
+		"changes": desc(tObject, "current_daily_budget, new_daily_budget, max_daily_spend, days_remaining, other_unpublished_edits (bool), ad_copy, headline, headlines[], descriptions[], paths[], title, description, post_text, reply_text, start, end, ...")}),
 		"club_id", "channel", "task_type", "summary", "changes"), (*Engine).proposeAction},
 	{"approve_action", "Record the owner's yes for a pending action. Only call after the owner explicitly said yes in chat to THIS action.", schema(with(Obj{
 		"action_id": tString, "approved_by": tString,

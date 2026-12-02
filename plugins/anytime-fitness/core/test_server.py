@@ -132,8 +132,40 @@ def main():
         check("weekly report builds", "Autopilot rules on" in s.call("weekly_report", club_id=C)["markdown"])
         s.close()
 
+    channels()
     print(f"\n{'ALL PASSED' if not FAILS else str(len(FAILS)) + ' FAILED'}")
     sys.exit(1 if FAILS else 0)
+
+
+def channels():
+    """0.4.0: club_list, Google/YouTube task types, look-only dry runs, copy limits, channel-aware spend warning."""
+    with tempfile.TemporaryDirectory() as data:
+        s = Server(data)
+        cl = s.call("club_list")
+        check("club_list empty is []", cl.get("clubs") == [])
+        C = "test-club"
+        s.call("club_setup", club_id=C, name="Test", province="BC", monthly_caps={"google": 300}, dry_run=True)
+        clubs = s.call("club_list").get("clubs") or []
+        check("club_list lists test-club", len(clubs) == 1 and clubs[0]["club_id"] == C and clubs[0]["name"] == "Test")
+        for ch, tt in (("google", "google.budget_change"), ("youtube", "youtube.upload")):
+            note = s.call("propose_action", club_id=C, channel=ch, task_type=tt, summary="x", changes={}).get("dry_run_note", "")
+            check(f"{ch} dry run note is look-only", note.startswith("DRY RUN on ") and "LOOK ONLY" in note)
+        long = "Anytime Fitness Surrey 24/7 gym"  # 31 characters
+        cc = s.call("check_copy", club_id=C, text=long, format="google_headline")
+        check("check_copy flags 31-char google headline", cc.get("ok") is False and "30" in str(cc.get("violations")))
+        check("check_copy without format has no length limit", s.call("check_copy", club_id=C, text=long).get("ok") is True)
+        r = s.call("propose_action", club_id=C, channel="google", task_type="google.edit_copy", summary="x",
+                   changes={"headlines": ["Join Anytime Fitness", long], "descriptions": ["Open 24/7 in Surrey."]})
+        check("one long headline blocks google.edit_copy", r.get("status") == "blocked" and "headlines[1]" in str(r.get("violations")))
+        check("google.edit_copy is known", "Unknown task type" not in str(r.get("warnings")))
+        r = s.call("propose_action", club_id=C, channel="youtube", task_type="youtube.edit_details", summary="x",
+                   changes={"title": "a" * 101})
+        check("youtube title over 100 blocked", r.get("status") == "blocked" and "title" in str(r.get("violations")))
+        r = s.call("propose_action", club_id=C, channel="google", task_type="google.budget_change", summary="x",
+                   changes={"new_daily_budget": 9, "max_daily_spend": 18})
+        ws = str(r.get("warnings"))
+        check("max spend warning names the channel", "Google may spend" in ws and "Meta" not in ws)
+        s.close()
 
 
 if __name__ == "__main__":

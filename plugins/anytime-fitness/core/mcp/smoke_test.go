@@ -198,3 +198,50 @@ func TestCopyRulesUnicode(t *testing.T) {
 		}
 	}
 }
+
+// 0.4.0: club_list, Google/YouTube task types, look-only dry runs, copy limits, channel-aware spend warning.
+func TestChannels(t *testing.T) {
+	data := t.TempDir()
+	c := &client{t: t, s: &Server{Engine: &af.Engine{DataRoot: data, Now: af.NewEngine().Now}}}
+	check := func(name string, ok bool) {
+		t.Helper()
+		if !ok {
+			t.Errorf("FAIL %s", name)
+		}
+	}
+	c.rpc("initialize", M{"protocolVersion": "2025-06-18"})
+	cl := c.call("club_list", M{})
+	clubs, _ := cl["clubs"].([]any)
+	check("club_list empty is []", cl["error"] == nil && clubs != nil && len(clubs) == 0)
+
+	const C = "test-club"
+	c.call("club_setup", M{"club_id": C, "name": "Test", "province": "BC", "monthly_caps": M{"google": 300}, "dry_run": true})
+	clubs, _ = c.call("club_list", M{})["clubs"].([]any)
+	check("club_list lists test-club", len(clubs) == 1 && clubs[0].(M)["club_id"] == C && clubs[0].(M)["name"] == "Test")
+
+	for _, ch := range [][2]string{{"google", "google.budget_change"}, {"youtube", "youtube.upload"}} {
+		r := c.call("propose_action", M{"club_id": C, "channel": ch[0], "task_type": ch[1], "summary": "x", "changes": M{}})
+		note, _ := r["dry_run_note"].(string)
+		check(ch[0]+" dry run note is look-only", strings.HasPrefix(note, "DRY RUN on ") && strings.Contains(note, "LOOK ONLY"))
+	}
+
+	long := "Anytime Fitness Surrey 24/7 gym" // 31 characters
+	cc := c.call("check_copy", M{"club_id": C, "text": long, "format": "google_headline"})
+	check("check_copy flags 31-char google headline", cc["ok"] == false && strings.Contains(fmt.Sprint(cc["violations"]), "30"))
+	cc = c.call("check_copy", M{"club_id": C, "text": long})
+	check("check_copy without format has no length limit", cc["ok"] == true)
+
+	r := c.call("propose_action", M{"club_id": C, "channel": "google", "task_type": "google.edit_copy", "summary": "x",
+		"changes": M{"headlines": []any{"Join Anytime Fitness", long}, "descriptions": []any{"Open 24/7 in Surrey."}}})
+	check("one long headline blocks google.edit_copy", r["status"] == "blocked" && strings.Contains(fmt.Sprint(r["violations"]), "headlines[1]"))
+	check("google.edit_copy is known", !strings.Contains(fmt.Sprint(r["warnings"]), "Unknown task type"))
+
+	r = c.call("propose_action", M{"club_id": C, "channel": "youtube", "task_type": "youtube.edit_details", "summary": "x",
+		"changes": M{"title": strings.Repeat("a", 101)}})
+	check("youtube title over 100 blocked", r["status"] == "blocked" && strings.Contains(fmt.Sprint(r["violations"]), "title"))
+
+	r = c.call("propose_action", M{"club_id": C, "channel": "google", "task_type": "google.budget_change", "summary": "x",
+		"changes": M{"new_daily_budget": 9, "max_daily_spend": 18}})
+	ws := fmt.Sprint(r["warnings"])
+	check("max spend warning names the channel", strings.Contains(ws, "Google may spend") && !strings.Contains(ws, "Meta"))
+}
