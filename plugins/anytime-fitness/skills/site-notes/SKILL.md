@@ -1,31 +1,30 @@
 ---
 name: site-notes
-description: How the read-only Technikolor Anytime Fitness agents (Google Business Profile, Club OS, Digital Stack) look without touching, report, and map a site on their first runs so Technikolor can build the next version of the agent. Load before working in any of those sites.
+description: How Technikolor Anytime Fitness agents look without touching, protect member privacy, report, and map a site on their first runs (AF dashboard, Digital Stack, Club OS, the club inbox, Google Business Profile) so the next run, and the next version of the agent, knows the way. Load before working in any of those sites.
 ---
 
-# Read-only work and site notes
-
-The Google Business Profile, Club OS and Digital Stack agents are read-only for now. They look, report, and draft text in chat. They don't change, post, send, schedule, order, upload or download anything. The owner does those things themselves until Technikolor ships the next version.
+# Looking, privacy and site notes
 
 ## Looking without touching
+Reading needs no approval. While you read:
 - Navigate with links, menus, tabs, filters, date pickers and search boxes. Those only change what you see.
-- Don't type into any field that saves (forms, replies, posts, notes, messages), don't toggle switches, and don't click Save, Submit, Post, Send, Reply, Schedule, Publish, Approve, Order, Delete or Download.
+- Don't type into any field that saves (forms, replies, posts, notes, messages), don't toggle switches, and don't click Save, Submit, Post, Send, Reply, Schedule, Publish, Approve, Order, Delete or Download, unless you're carrying out an approved action.
 - If a click might change something and you're not sure, don't click. Describe the control and ask the owner.
 - Close any dialog you opened with Cancel or the X.
 
 ## Privacy
-Member and lead records hold personal information. Report counts, dates, sources and first names at most. Never copy phone numbers, emails, addresses, birthdays, payment or health details into chat, notes or files. Never export or download member or lead lists.
+Member and lead records hold personal information. Report counts, totals, dates, sources and first names at most. Never copy phone numbers, emails, addresses, birthdays, payment or health details into chat, notes, the brief or files. Never export or download member or lead lists.
 
 ## Reporting
-Lead with what needs the owner today (an unanswered review, a lead nobody called, a creative that expires this week), then the numbers, then suggestions. Use the club's language. Draft any text the owner might post or send (review replies, posts, messages) in chat, and run it through `check_copy` (`format` `gbp_post` for Business Profile posts) so it's ready to paste.
+Lead with what needs the owner today (an unanswered review, a lead nobody called, a creative that expires this week, a corporate deadline), then the numbers, then suggestions. Use the club's language. Draft any text the owner might approve (replies, posts, emails, campaigns) in chat, run it through `check_copy`, and propose it through `propose_action` when your agent can act on it.
 
 ## Site notes (first runs)
-The first few times you work in a site, map it so Technikolor can teach the next version of the agent to act there. Write the notes to `~/Documents/Technikolor-AF/<club-id>/site-notes/<agent>.md` (create the folders if needed; update the file rather than starting over). Cover:
+The first few times you work in a site, map it so the next run goes straight to what it needs. Write the notes to `~/Documents/Technikolor-AF/<club-id>/site-notes/<agent>.md` (create the folders if needed; update the file rather than starting over). Cover:
 - **Getting in**: the URL you started from, any account or location picker, and how you confirmed it was the club's account.
 - **Where things are**: for each thing you read, the menu path and URL.
-- **What would make a change**: each control you saw that saves, sends, posts or orders, with what it seems to do. You didn't click it.
+- **Controls that make changes**: what each saves, sends, posts, downloads or orders, and which task type it belongs to.
 - **Quirks**: tables that don't load fully, slow pages, pop-ups, anything `get_page_text` missed and `zoom` caught.
-- **Ideas**: tasks the owner does here by hand that an agent could take over later, with the approval each would need.
+- **Ideas**: tasks the owner does here by hand that an agent could take over, with the approval each would need.
 
 Never put passwords, codes, member details or anything from the Privacy list in the notes.
 

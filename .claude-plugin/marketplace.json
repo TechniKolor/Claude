@@ -11,8 +11,8 @@
     {
       "name": "anytime-fitness",
       "source": "./plugins/anytime-fitness",
-      "description": "Technikolor Media's AI marketing team for Anytime Fitness clubs: Meta Ads, Google Ads and YouTube agents behind owner approvals, plus read-only Google Business Profile, Club OS and Digital Stack agents.",
-      "version": "0.4.0"
+      "description": "Technikolor Media's AI marketing team for Anytime Fitness clubs, working inside the AF ecosystem: a Dashboard agent that keeps a shared campaign brief from corporate, Digital Stack for localized creatives, Club OS and the club inbox for members, and Meta Ads, Google Ads, YouTube and Google Business Profile agents, all behind owner approvals.",
+      "version": "0.5.0"
     }
   ]
 }

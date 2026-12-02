@@ -4,7 +4,7 @@ argument-hint: "[club-id]"
 ---
 Run a briefing for club `$ARGUMENTS`. If no club is given, use the only club profile, or ask.
 
-1. Call `club_get`, `autopilot_status`, and `list_actions` with status `pending_approval`.
+1. Call `club_get`, `brief_get`, `autopilot_status`, and `list_actions` with status `pending_approval`. Lead with what corporate is running (the brief's campaign and newest corporate updates). If the brief is stale, say so and suggest AF Dashboard.
 2. Have the `meta-ads` agent do the read-only "Performance check" from the `meta-ads-manager` skill, including `pace_check`. If the profile has `accounts.google_ads`, have the `google-ads` agent do the same from `google-ads-manager`.
 3. Summarize in 15 lines or fewer, in the club's language:
    - spend vs cap pace (including Meta's maximum daily spend)
