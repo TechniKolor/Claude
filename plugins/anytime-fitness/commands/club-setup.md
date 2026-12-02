@@ -8,10 +8,11 @@ Set up this club in the `technikolor-core` server. Ask the owner one short quest
 3. Monthly ad caps per channel (Meta, Google) in CAD.
 4. Biggest daily budget change allowed in one step (default 20%). Bigger changes get split into daily steps.
 5. Meta ad account ID (from `act=...` in the Ads Manager URL) and any saved audience name.
-6. **Running campaigns and their intended daily budgets.** Ask which campaigns or ad sets are running and what each should spend per day. Save them under `campaigns`, keyed by ID. If the owner isn't sure, offer to read the IDs from Ads Manager with the `meta-ads` agent (read-only) and confirm with them.
-7. Alert thresholds. Show the defaults and ask if they want any changed: cost per result up 30%, CTR down 25%, frequency over 3, budget off by 5% from intended, cap warning at 90%.
-8. Dry run? Default **yes** for the first week. On Meta, dry run means the agents look and report but don't touch any field.
+6. The club's other accounts, one at a time, skipping any the club doesn't use. Save them all under `accounts` (always pass the whole object): Google Ads customer ID (`google_ads`, e.g. 123-456-7890), YouTube channel handle or URL (`youtube_channel`), the Business Profile name as it shows on Google (`business_profile`), the location name in Club OS (`club_os`) and in Digital Stack (`digital_stack`), and the name of the Chrome profile where the club's accounts are signed in (`chrome_profile`, e.g. "AF The Grand").
+7. **Running campaigns and their intended daily budgets**, on Meta and Google. Ask which campaigns or ad sets are running and what each should spend per day. Save them under `campaigns`, keyed by ID, with `channel` `meta` or `google`. If the owner isn't sure, offer to read the IDs with the `meta-ads` or `google-ads` agent (read-only) and confirm with them.
+8. Alert thresholds. Show the defaults and ask if they want any changed: cost per result up 30%, CTR down 25%, frequency over 3, budget off by 5% from intended, cap warning at 90%.
+9. Dry run? Default **yes** for the first week. On Meta, dry run means the agents look and report but don't touch any field.
 
-Save everything with `club_setup`. Then offer pre-approvals, for example: "Want to pre-approve any routine changes? For example, daily Meta budget changes up to 15% and never above $X/day." For each yes, call `autopilot_set` with the limits and the owner's words. Finish with a short summary of the saved profile and autopilot rules.
+Save everything with `club_setup`. Then offer pre-approvals, for example: "Want to pre-approve any routine changes? For example, daily Meta budget changes up to 15% and never above $X/day." For each yes, call `autopilot_set` with the limits and the owner's words. Finish with a short summary of the saved profile and autopilot rules, then offer `/agent-folders` to put the six agents on the left side of Claude.
 
-Never ask for passwords. Tell the owner: "Sign in to Facebook/Meta in this Chrome yourself and stay signed in; I'll work in that browser."
+Never ask for passwords. Tell the owner: "Sign in to each account (Meta, Google Ads, YouTube, Business Profile, Club OS, Digital Stack) in the club's Chrome profile yourself and stay signed in; the agents work in that browser."
