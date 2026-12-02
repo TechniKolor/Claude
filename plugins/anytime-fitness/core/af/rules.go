@@ -204,6 +204,16 @@ func copyViolations(profile Obj, text any) ([]string, error) {
 	if !ok {
 		return nil, fmt.Errorf("'%s' object has no attribute 'lower'", pyTypeName(text))
 	}
+	out = append(out, bannedViolations(profile, s)...)
+	if mentionsOffer(s) && !hasDisclaimer(s) {
+		out = append(out, "Mentions an offer/price but has no disclaimer (e.g. 'Conditions apply.')")
+	}
+	return out, nil
+}
+
+// bannedViolations is the banned-wording half of copyViolations.
+func bannedViolations(profile Obj, s string) []string {
+	out := []string{}
 	low := strings.ToLower(s)
 	banned, _ := get(profile, "banned_words", DefaultBanned).([]any)
 	for _, w := range banned {
@@ -212,11 +222,35 @@ func copyViolations(profile Obj, text any) ([]string, error) {
 			out = append(out, fmt.Sprintf("Banned wording: '%s'", ws))
 		}
 	}
-	t := pyText(s)
-	if offerRe.MatchString(t) && !disclaimerRe.MatchString(t) {
-		out = append(out, "Mentions an offer/price but has no disclaimer (e.g. 'Conditions apply.')")
+	return out
+}
+
+func mentionsOffer(s string) bool { return offerRe.MatchString(pyText(s)) }
+func hasDisclaimer(s string) bool { return disclaimerRe.MatchString(pyText(s)) }
+
+// adDisclaimerViolations applies the offer-disclaimer rule to a responsive search ad as a whole:
+// Google can show any description with any headline, so an offer anywhere needs the disclaimer in every description.
+func adDisclaimerViolations(parts map[string][]string) []string {
+	offer := false
+	for _, items := range parts {
+		for _, s := range items {
+			offer = offer || mentionsOffer(s)
+		}
 	}
-	return out, nil
+	if !offer {
+		return nil
+	}
+	descs := parts["descriptions"]
+	if len(descs) == 0 {
+		return []string{"The ad mentions an offer/price: include all its descriptions, each with the disclaimer (e.g. 'Conditions apply.'), since Google can show any description with any headline"}
+	}
+	out := []string{}
+	for i, d := range descs {
+		if !hasDisclaimer(d) {
+			out = append(out, fmt.Sprintf("descriptions[%d]: The ad mentions an offer/price, so every description needs the disclaimer (e.g. 'Conditions apply.'): Google can show any description with any headline", i))
+		}
+	}
+	return out
 }
 
 // budgetViolations returns violations, warnings and the change percent (nil when unknown).

@@ -397,6 +397,7 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 			violations = append(violations, k+": "+v)
 		}
 	}
+	adParts := map[string][]string{}
 	for _, lf := range listCopyFields {
 		items, _ := get(changes, lf[0], nil).([]any)
 		for i, it := range items {
@@ -404,19 +405,17 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 			if !ok {
 				s = pyStr(it)
 			}
-			key := fmt.Sprintf("%s[%d]: ", lf[0], i)
-			vs, err := copyViolations(prof, s)
-			if err != nil {
-				return nil, err
-			}
+			adParts[lf[0]] = append(adParts[lf[0]], s)
+			vs := bannedViolations(prof, s)
 			if lv, _ := lengthViolation(lf[1], s); lv != "" {
 				vs = append(vs, lv)
 			}
 			for _, v := range vs {
-				violations = append(violations, key+v)
+				violations = append(violations, fmt.Sprintf("%s[%d]: %s", lf[0], i, v))
 			}
 		}
 	}
+	violations = append(violations, adDisclaimerViolations(adParts)...)
 	for _, cf := range channelCopyFields[pyStr(channel)] {
 		if s, ok := get(changes, cf[0], nil).(string); ok {
 			if lv, _ := lengthViolation(cf[1], s); lv != "" {

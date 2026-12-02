@@ -158,6 +158,12 @@ def channels():
                    changes={"headlines": ["Join Anytime Fitness", long], "descriptions": ["Open 24/7 in Surrey."]})
         check("one long headline blocks google.edit_copy", r.get("status") == "blocked" and "headlines[1]" in str(r.get("violations")))
         check("google.edit_copy is known", "Unknown task type" not in str(r.get("warnings")))
+        r = s.call("propose_action", club_id=C, channel="google", task_type="google.edit_copy", summary="x",
+                   changes={"headlines": ["Join for $1 Today"], "descriptions": ["Open 24/7 in Surrey. Conditions apply.", "Book a tour. Conditions apply."]})
+        check("offer headline passes when every description has the disclaimer", r.get("status") == "pending_approval")
+        r = s.call("propose_action", club_id=C, channel="google", task_type="google.edit_copy", summary="x",
+                   changes={"headlines": ["Join for $1 Today"], "descriptions": ["Open 24/7. Conditions apply.", "Book a tour today."]})
+        check("offer headline blocked when a description lacks the disclaimer", r.get("status") == "blocked" and "descriptions[1]" in str(r.get("violations")))
         r = s.call("propose_action", club_id=C, channel="youtube", task_type="youtube.edit_details", summary="x",
                    changes={"title": "a" * 101})
         check("youtube title over 100 blocked", r.get("status") == "blocked" and "title" in str(r.get("violations")))

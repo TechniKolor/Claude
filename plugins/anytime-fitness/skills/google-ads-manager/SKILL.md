@@ -35,6 +35,7 @@ If the account opens in Google's simplified "Smart campaign" view (no left menu 
 
 ## Responsive search ads
 - Up to 15 headlines (30 characters each), 4 descriptions (90 each), 2 display paths (15 each). Run each through `check_copy` with `format` `google_headline`, `google_description` or `google_path` before proposing, then pass them as lists in `google.edit_copy`.
+- Google can show any description with any headline, so when any part of the ad mentions an offer or price, **every description** carries the disclaimer ("Conditions apply."). Headlines don't need it. `propose_action` checks this across the whole ad.
 - Editing an ad replaces it with a new one that goes back into Google's review and starts its stats fresh. Tell the owner that in the proposal.
 - Bidding on "Anytime Fitness" brand terms or on other gyms' names: ask the owner first. Franchise rules may apply.
 

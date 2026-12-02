@@ -236,6 +236,13 @@ func TestChannels(t *testing.T) {
 	check("one long headline blocks google.edit_copy", r["status"] == "blocked" && strings.Contains(fmt.Sprint(r["violations"]), "headlines[1]"))
 	check("google.edit_copy is known", !strings.Contains(fmt.Sprint(r["warnings"]), "Unknown task type"))
 
+	r = c.call("propose_action", M{"club_id": C, "channel": "google", "task_type": "google.edit_copy", "summary": "x",
+		"changes": M{"headlines": []any{"Join for $1 Today"}, "descriptions": []any{"Open 24/7 in Surrey. Conditions apply.", "Book a tour. Conditions apply."}}})
+	check("offer headline passes when every description has the disclaimer", r["status"] == "pending_approval")
+	r = c.call("propose_action", M{"club_id": C, "channel": "google", "task_type": "google.edit_copy", "summary": "x",
+		"changes": M{"headlines": []any{"Join for $1 Today"}, "descriptions": []any{"Open 24/7. Conditions apply.", "Book a tour today."}}})
+	check("offer headline blocked when a description lacks the disclaimer", r["status"] == "blocked" && strings.Contains(fmt.Sprint(r["violations"]), "descriptions[1]"))
+
 	r = c.call("propose_action", M{"club_id": C, "channel": "youtube", "task_type": "youtube.edit_details", "summary": "x",
 		"changes": M{"title": strings.Repeat("a", 101)}})
 	check("youtube title over 100 blocked", r["status"] == "blocked" && strings.Contains(fmt.Sprint(r["violations"]), "title"))
