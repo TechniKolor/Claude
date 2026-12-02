@@ -6,13 +6,14 @@ import (
 	"math"
 	"regexp"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 )
 
 const (
 	ServerName           = "technikolor-core"
-	ServerVersion        = "0.4.0"
+	ServerVersion        = "0.5.0"
 	autopilotOfferAfter  = 3 // approved manual runs of a task type before offering autopilot
 	daysPerMonth         = 30.4
 	defaultChangeLimitPc = 20
@@ -42,8 +43,14 @@ var TaskTypes = func() *OMap {
 		{"youtube.publish", "Make a Private video Public or Unlisted, or schedule it. changes: video_id, visibility, publish_at."},
 		{"youtube.edit_details", "Edit a video's title (100 characters max), description (5000), tags, thumbnail or playlists. changes: video_id, title, description, tags, thumbnail, playlists."},
 		{"youtube.comment_reply", "Reply to a comment on the club's channel. changes: video_id, reply_text."},
-		{"clubos.campaign", "Send a Club OS email/SMS campaign. changes: message_text, audience_count."},
-		{"email.send", "Send an email from the club account. changes: message_text, recipient_count."},
+		{"clubos.campaign", "Send a Club OS email/SMS campaign. changes: purpose (promotion, personal_training or accounts_receivable), audience_description, audience_count, consent_confirmed (required for promotion and personal_training), subject, message_text, send_at."},
+		{"clubos.automation", "Change a Club OS automated response or follow-up sequence. changes: automation_name, trigger, current_text, new_text."},
+		{"clubos.record_update", "Log a contact or change a lead's status in Club OS. changes: record (first name and lead or member), field, current_value, new_value."},
+		{"email.send", "Send or reply to an email from the club's inbox. changes: kind (management or one_to_one), to_description, recipient_count, subject, message_text."},
+		{"dashboard.website_update", "Change the club website through the AF dashboard: hours, banner or staff photos. changes: field, current_value, new_value, file."},
+		{"dashboard.landing_page", "Set up or change a campaign landing page for ads in the AF dashboard. changes: campaign, page_url, offer, disclaimer, start, end."},
+		{"digitalstack.localize", "Localize a Digital Stack creative for the club. changes: creative, format, language, club_details (what gets filled in)."},
+		{"digitalstack.download", "Download approved Digital Stack creatives into the club's creatives folder. changes: creatives (names and formats), folder."},
 	} {
 		o.Set(p[0], p[1])
 	}
@@ -96,6 +103,12 @@ var dryRunNotes = map[string]string{
 		"record_result with outcome 'dry_run'.",
 	"clubos": "DRY RUN on Club OS = LOOK ONLY. Do not type into, save, schedule or send anything. Open the view, " +
 		"screenshot, then record_result with outcome 'dry_run'.",
+	"dashboard": "DRY RUN on the AF dashboard = LOOK ONLY. Website, landing page and staff edits can go live on Save, so do " +
+		"not type into, upload to or change any field, and do not click Save, Publish or Submit. Open the view, confirm " +
+		"the current values and the exact control that would change, screenshot, then record_result with outcome 'dry_run'.",
+	"digitalstack": "DRY RUN on Digital Stack = LOOK ONLY. Localizing saves a customized copy and downloads create files, so " +
+		"do not fill in, customize, download or order anything. Open the creative, confirm its formats, languages and " +
+		"what localizing would fill in, screenshot, then record_result with outcome 'dry_run'.",
 	"default": "DRY RUN: do not change anything that saves automatically. Go only as far as the site lets you without saving " +
 		"or sending, screenshot, then record_result with outcome 'dry_run'.",
 }
@@ -145,7 +158,54 @@ var channelCopyFields = map[string][][2]string{
 
 // channelNames are how warnings name a channel.
 var channelNames = map[string]string{"meta": "Meta", "google": "Google", "youtube": "YouTube", "gbp": "Google Business Profile",
-	"social": "Facebook/Instagram", "clubos": "Club OS", "email": "Email"}
+	"social": "Facebook/Instagram", "clubos": "Club OS", "email": "Email", "dashboard": "the AF dashboard", "digitalstack": "Digital Stack"}
+
+// promoRe finds promotional wording (not bare amounts, which payment reminders need).
+var promoRe = regexp.MustCompile(`(?i)(\bfree\b|\b\d+\s?%\s?off\b|\bjoin for\b|\bno enrol|\bno enroll|\bpromo|\bdiscount|\bspecial offer|\blimited time|\bgratuit|\brabais)`)
+
+// caslViolations applies Canada's anti-spam law (CASL) to a Club OS campaign.
+func caslViolations(changes Obj) []string {
+	text := pyStr(get(changes, "subject", "")) + " " + pyStr(get(changes, "message_text", ""))
+	switch pyStr(get(changes, "purpose", "")) {
+	case "promotion", "personal_training":
+		if get(changes, "consent_confirmed", nil) != true {
+			return []string{"CASL: promotional messages (promotions, personal training) go only to people who agreed to receive " +
+				"marketing. Filter the audience with Club OS's marketing-consent setting, then pass consent_confirmed: true"}
+		}
+	case "accounts_receivable":
+		if promoRe.MatchString(pyText(text)) {
+			return []string{"CASL: a payment reminder can't include an offer or promotion. Send the promotion separately, " +
+				"to people who agreed to receive marketing"}
+		}
+	default:
+		return []string{"Club OS campaigns need a purpose: promotion, personal_training or accounts_receivable"}
+	}
+	return nil
+}
+
+// briefStaleAfterDays is how long a campaign brief stays fresh.
+const briefStaleAfterDays = 7
+
+// briefStatus says whether the brief is stale, and why, at time now.
+func briefStatus(b Obj, now time.Time) (bool, any, []string) {
+	reasons := []string{}
+	var age any
+	up, err := time.Parse("2006-01-02T15:04:05Z07:00", pyStr(get(b, "updated_at", "")))
+	if err != nil {
+		reasons = append(reasons, "no brief yet")
+	} else {
+		d := int(now.Sub(up).Hours() / 24)
+		age = d
+		if d > briefStaleAfterDays {
+			reasons = append(reasons, fmt.Sprintf("last updated %d days ago", d))
+		}
+	}
+	if end, err := time.Parse("2006-01-02", pyStr(get(orObj(get(b, "campaign", nil)), "end", ""))); err == nil &&
+		now.UTC().Format("2006-01-02") > end.Format("2006-01-02") {
+		reasons = append(reasons, "the campaign ended "+end.Format("2006-01-02"))
+	}
+	return len(reasons) > 0, age, reasons
+}
 
 func channelName(ch any) string {
 	if n, ok := channelNames[pyStr(ch)]; ok {

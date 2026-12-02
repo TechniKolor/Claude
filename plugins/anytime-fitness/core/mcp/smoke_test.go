@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/TechniKolor/Claude/plugins/anytime-fitness/core/af"
 )
@@ -251,4 +252,67 @@ func TestChannels(t *testing.T) {
 		"changes": M{"new_daily_budget": 9, "max_daily_spend": 18}})
 	ws := fmt.Sprint(r["warnings"])
 	check("max spend warning names the channel", strings.Contains(ws, "Google may spend") && !strings.Contains(ws, "Meta"))
+}
+
+// 0.5.0: campaign brief, accounts merge, CASL rules, dashboard and Digital Stack channels.
+func TestEcosystem(t *testing.T) {
+	data := t.TempDir()
+	now := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	c := &client{t: t, s: &Server{Engine: &af.Engine{DataRoot: data, Now: func() time.Time { return now }}}}
+	check := func(name string, ok bool) {
+		t.Helper()
+		if !ok {
+			t.Errorf("FAIL %s", name)
+		}
+	}
+	c.rpc("initialize", M{"protocolVersion": "2025-06-18"})
+	const C = "test-club"
+	c.call("club_setup", M{"club_id": C, "name": "Test", "accounts": M{"meta_ad_account": "111", "google_ads": "222"}})
+
+	b := c.call("brief_get", M{"club_id": C})
+	br, _ := b["brief"].(M)
+	check("brief_get empty is stale", b["error"] == nil && br != nil && len(br) == 0 && b["stale"] == true)
+
+	c.call("brief_update", M{"club_id": C, "creatives": []any{M{"name": "Holiday 1:1", "format": "1:1"}}, "updated_by": "digital-stack"})
+	c.call("brief_update", M{"club_id": C, "campaign": M{"name": "Holiday", "offer": "Join for $0", "disclaimer": "Conditions apply.", "end": "2026-12-31"}, "updated_by": "dashboard"})
+	b = c.call("brief_get", M{"club_id": C})
+	br, _ = b["brief"].(M)
+	camp, _ := br["campaign"].(M)
+	cr, _ := br["creatives"].([]any)
+	check("brief_update merges sections", camp["name"] == "Holiday" && len(cr) == 1 && br["updated_by"] == "dashboard" && b["stale"] == false)
+
+	now = now.Add(8 * 24 * time.Hour)
+	check("brief stale after 7 days", c.call("brief_get", M{"club_id": C})["stale"] == true)
+	c.call("brief_update", M{"club_id": C, "campaign": M{"name": "Old", "end": "2026-12-01"}})
+	check("brief stale when campaign ended", c.call("brief_get", M{"club_id": C})["stale"] == true)
+
+	c.call("club_setup", M{"club_id": C, "accounts": M{"youtube_channel": "@x"}})
+	acc, _ := c.call("club_get", M{"club_id": C})["accounts"].(M)
+	check("accounts merge keeps other keys", acc["meta_ad_account"] == "111" && acc["youtube_channel"] == "@x")
+	c.call("club_setup", M{"club_id": C, "accounts": M{"google_ads": nil}})
+	acc, _ = c.call("club_get", M{"club_id": C})["accounts"].(M)
+	_, has := acc["google_ads"]
+	check("accounts null removes key", !has && acc["meta_ad_account"] == "111")
+
+	camp1 := func(ch M) M {
+		return c.call("propose_action", M{"club_id": C, "channel": "clubos", "task_type": "clubos.campaign", "summary": "x", "changes": ch})
+	}
+	r := camp1(M{"purpose": "accounts_receivable", "message_text": "Your payment is past due. Join for $0 this month! Conditions apply."})
+	check("CASL: AR campaign with offer blocked", r["status"] == "blocked" && strings.Contains(fmt.Sprint(r["violations"]), "CASL"))
+	r = camp1(M{"purpose": "accounts_receivable", "message_text": "Hi, your account has a past-due balance of $45. Please update your payment at the front desk."})
+	check("CASL: AR reminder with a balance amount allowed", r["status"] == "pending_approval")
+	r = camp1(M{"purpose": "promotion", "message_text": "Book a free personal training session. Conditions apply."})
+	check("CASL: promotion without consent blocked", r["status"] == "blocked" && strings.Contains(fmt.Sprint(r["violations"]), "consent"))
+	r = camp1(M{"purpose": "promotion", "consent_confirmed": true, "message_text": "Book a free personal training session. Conditions apply."})
+	check("CASL: promotion with consent pending", r["status"] == "pending_approval")
+
+	for _, ch := range [][2]string{{"dashboard", "dashboard.website_update"}, {"digitalstack", "digitalstack.localize"}} {
+		r := c.call("propose_action", M{"club_id": C, "channel": ch[0], "task_type": ch[1], "summary": "x", "changes": M{}})
+		note, _ := r["dry_run_note"].(string)
+		check(ch[0]+" dry run note is look-only", strings.HasPrefix(note, "DRY RUN on ") && strings.Contains(note, "LOOK ONLY"))
+	}
+	tt := c.call("task_types", M{})
+	for _, k := range []string{"dashboard.website_update", "dashboard.landing_page", "digitalstack.localize", "digitalstack.download", "clubos.automation", "clubos.record_update"} {
+		check("task type known: "+k, tt[k] != nil)
+	}
 }

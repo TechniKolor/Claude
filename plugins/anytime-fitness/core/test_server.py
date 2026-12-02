@@ -133,6 +133,7 @@ def main():
         s.close()
 
     channels()
+    ecosystem()
     print(f"\n{'ALL PASSED' if not FAILS else str(len(FAILS)) + ' FAILED'}")
     sys.exit(1 if FAILS else 0)
 
@@ -171,6 +172,49 @@ def channels():
                    changes={"new_daily_budget": 9, "max_daily_spend": 18})
         ws = str(r.get("warnings"))
         check("max spend warning names the channel", "Google may spend" in ws and "Meta" not in ws)
+        s.close()
+
+
+def ecosystem():
+    """0.5.0: campaign brief, accounts merge, CASL rules, dashboard and Digital Stack channels."""
+    with tempfile.TemporaryDirectory() as data:
+        s = Server(data)
+        C = "test-club"
+        s.call("club_setup", club_id=C, name="Test", accounts={"meta_ad_account": "111", "google_ads": "222"})
+        b = s.call("brief_get", club_id=C)
+        check("brief_get empty is stale", b.get("brief") == {} and b.get("stale") is True)
+        s.call("brief_update", club_id=C, creatives=[{"name": "Holiday 1:1", "format": "1:1"}], updated_by="digital-stack")
+        s.call("brief_update", club_id=C, campaign={"name": "Holiday", "offer": "Join for $0", "end": "2099-12-31"}, updated_by="dashboard")
+        b = s.call("brief_get", club_id=C)
+        br = b.get("brief") or {}
+        check("brief_update merges sections", (br.get("campaign") or {}).get("name") == "Holiday"
+              and len(br.get("creatives") or []) == 1 and br.get("updated_by") == "dashboard" and b.get("stale") is False)
+        s.call("brief_update", club_id=C, campaign={"name": "Old", "end": "2020-01-01"})
+        check("brief stale when campaign ended", s.call("brief_get", club_id=C).get("stale") is True)
+        s.call("club_setup", club_id=C, accounts={"youtube_channel": "@x"})
+        acc = s.call("club_get", club_id=C).get("accounts") or {}
+        check("accounts merge keeps other keys", acc.get("meta_ad_account") == "111" and acc.get("youtube_channel") == "@x")
+        s.call("club_setup", club_id=C, accounts={"google_ads": None})
+        acc = s.call("club_get", club_id=C).get("accounts") or {}
+        check("accounts null removes key", "google_ads" not in acc and acc.get("meta_ad_account") == "111")
+
+        def camp(**ch):
+            return s.call("propose_action", club_id=C, channel="clubos", task_type="clubos.campaign", summary="x", changes=ch)
+        r = camp(purpose="accounts_receivable", message_text="Your payment is past due. Join for $0 this month! Conditions apply.")
+        check("CASL: AR campaign with offer blocked", r.get("status") == "blocked" and "CASL" in str(r.get("violations")))
+        r = camp(purpose="accounts_receivable", message_text="Hi, your account has a past-due balance of $45. Please update your payment at the front desk.")
+        check("CASL: AR reminder with a balance amount allowed", r.get("status") == "pending_approval")
+        r = camp(purpose="promotion", message_text="Book a free personal training session. Conditions apply.")
+        check("CASL: promotion without consent blocked", r.get("status") == "blocked" and "consent" in str(r.get("violations")))
+        r = camp(purpose="promotion", consent_confirmed=True, message_text="Book a free personal training session. Conditions apply.")
+        check("CASL: promotion with consent pending", r.get("status") == "pending_approval")
+        for ch, tt in (("dashboard", "dashboard.website_update"), ("digitalstack", "digitalstack.localize")):
+            note = s.call("propose_action", club_id=C, channel=ch, task_type=tt, summary="x", changes={}).get("dry_run_note", "")
+            check(f"{ch} dry run note is look-only", note.startswith("DRY RUN on ") and "LOOK ONLY" in note)
+        tts = s.call("task_types")
+        for k in ("dashboard.website_update", "dashboard.landing_page", "digitalstack.localize", "digitalstack.download",
+                  "clubos.automation", "clubos.record_update"):
+            check(f"task type known: {k}", k in tts)
         s.close()
 
 

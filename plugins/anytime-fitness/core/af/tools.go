@@ -52,6 +52,21 @@ func (e *Engine) clubSetup(a Obj) (any, error) {
 		prof = Obj{}
 	}
 	pick := func(k string, def any) any { return get(a, k, get(prof, k, def)) }
+	// accounts merge key by key, so saving one account never drops the others; a null value removes that key.
+	accounts := copyObj(orObj(get(prof, "accounts", nil)))
+	if na := get(a, "accounts", nil); na != nil {
+		no := asObj(na)
+		if no == nil {
+			return nil, fmt.Errorf("accounts must be an object")
+		}
+		for k, v := range no {
+			if v == nil {
+				delete(accounts, k)
+			} else {
+				accounts[k] = v
+			}
+		}
+	}
 	upd := Obj{
 		"club_id":              cid,
 		"name":                 pick("name", nil),
@@ -63,7 +78,7 @@ func (e *Engine) clubSetup(a Obj) (any, error) {
 		"max_daily_change_pct": pick("max_daily_change_pct", defaultChangeLimitPc),
 		"banned_words":         pick("banned_words", DefaultBanned),
 		"dry_run":              pick("dry_run", true),
-		"accounts":             pick("accounts", Obj{}),
+		"accounts":             accounts,
 		// intended budgets per campaign/ad set, keyed by Meta/Google ID:
 		// {"52567805942312": {"name": "...", "channel": "meta", "intended_daily_budget": 100, "end": "2026-12-17"}}
 		"campaigns":  pick("campaigns", Obj{}),
@@ -125,6 +140,69 @@ func (e *Engine) clubList(a Obj) (any, error) {
 			"dry_run": truthy(get(p, "dry_run", true))})
 	}
 	return Obj{"clubs": clubs}, nil
+}
+
+// briefSections are the parts of the campaign brief; brief_update replaces each one it is given.
+var briefSections = []string{"campaign", "creatives", "website", "corporate_updates", "brand_notes"}
+
+func (e *Engine) briefGet(a Obj) (any, error) {
+	cid, err := req(a, "club_id")
+	if err != nil {
+		return nil, err
+	}
+	if _, err := e.getProfile(cid); err != nil {
+		return nil, err
+	}
+	b, err := e.loadObj(cid, "brief.json")
+	if err != nil {
+		return nil, err
+	}
+	if b == nil {
+		b = Obj{}
+	}
+	stale, age, reasons := briefStatus(b, e.Now())
+	out := Obj{"brief": b, "age_days": age, "stale": stale, "stale_reasons": reasons}
+	if stale {
+		out["next"] = "Tell the owner the campaign brief is out of date (" + strings.Join(reasons, "; ") + ") and suggest " +
+			"refreshing it with the Dashboard agent (AF Dashboard) before writing new content."
+	}
+	return out, nil
+}
+
+func (e *Engine) briefUpdate(a Obj) (any, error) {
+	cid, err := req(a, "club_id")
+	if err != nil {
+		return nil, err
+	}
+	if _, err := e.getProfile(cid); err != nil {
+		return nil, err
+	}
+	b, err := e.loadObj(cid, "brief.json")
+	if err != nil {
+		return nil, err
+	}
+	if b == nil {
+		b = Obj{}
+	}
+	changed := []string{}
+	for _, k := range briefSections {
+		if v, ok := a[k]; ok && v != nil {
+			b[k] = v
+			changed = append(changed, k)
+		}
+	}
+	if len(changed) == 0 {
+		return nil, fmt.Errorf("Pass at least one section: %s", strings.Join(briefSections, ", "))
+	}
+	b["updated_by"] = get(a, "updated_by", get(b, "updated_by", nil))
+	b["updated_at"] = e.now()
+	if err := e.save(cid, "brief.json", b); err != nil {
+		return nil, err
+	}
+	if err := e.logEvent(cid, "brief_update", kv{"sections", changed}, kv{"updated_by", b["updated_by"]}); err != nil {
+		return nil, err
+	}
+	return b, nil
 }
 
 func (e *Engine) taskTypes(a Obj) (any, error) { return TaskTypes, nil }
@@ -388,7 +466,15 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 	if _, ok := TaskTypes.M[taskType]; !ok {
 		warnings = append(warnings, fmt.Sprintf("Unknown task type '%s'. Known types: %s", taskType, strings.Join(sortedTaskTypes(), ", ")))
 	}
+	isAR := taskType == "clubos.campaign" && pyStr(get(changes, "purpose", "")) == "accounts_receivable"
 	for _, k := range []string{"ad_copy", "headline", "post_text", "reply_text", "message_text", "title", "description"} {
+		if isAR && k == "message_text" {
+			// a payment reminder states the balance; that's not an offer, so only the banned-wording rule applies
+			for _, v := range bannedViolations(prof, pyStr(get(changes, k, ""))) {
+				violations = append(violations, k+": "+v)
+			}
+			continue
+		}
 		vs, err := copyViolations(prof, get(changes, k, ""))
 		if err != nil {
 			return nil, err
@@ -416,6 +502,9 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 		}
 	}
 	violations = append(violations, adDisclaimerViolations(adParts)...)
+	if taskType == "clubos.campaign" {
+		violations = append(violations, caslViolations(changes)...)
+	}
 	for _, cf := range channelCopyFields[pyStr(channel)] {
 		if s, ok := get(changes, cf[0], nil).(string); ok {
 			if lv, _ := lengthViolation(cf[1], s); lv != "" {
