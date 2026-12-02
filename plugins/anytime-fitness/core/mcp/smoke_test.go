@@ -374,6 +374,12 @@ func TestBrand(t *testing.T) {
 	p := c.call("propose_action", M{"club_id": C, "channel": "social", "task_type": "social.post", "summary": "x",
 		"changes": M{"platforms": []any{"facebook", "instagram"}, "post_text": "That's Real AF", "publish_at": "2026-12-07T09:00"}})
 	check("propose_action applies brand rules", p["status"] == "blocked" && strings.Contains(fmt.Sprint(p["violations"]), "post_text"))
+	p = c.call("propose_action", M{"club_id": C, "channel": "social", "task_type": "social.post", "summary": "x",
+		"changes": M{"post_text": "Fitmas starts Monday.", "facebook_text": "Join AnyTime Fitness for Fitmas."}})
+	p2 := c.call("propose_action", M{"club_id": C, "channel": "social", "task_type": "profile.update", "summary": "x",
+		"changes": M{"platform": "instagram", "field": "bio", "new_value": "Any Time Fitness Surrey"}})
+	check("profile.update bio gets brand rules", p2["status"] == "blocked")
+	check("facebook_text gets brand rules", p["status"] == "blocked" && strings.Contains(fmt.Sprint(p["violations"]), "facebook_text"))
 	p = c.call("propose_action", M{"club_id": C, "channel": "google", "task_type": "google.edit_copy", "summary": "x",
 		"changes": M{"headlines": []any{"AnyTime Fitness Surrey"}, "descriptions": []any{"Real coaching near you."}}})
 	check("brand rules on RSA headlines", p["status"] == "blocked" && strings.Contains(fmt.Sprint(p["violations"]), "headlines[0]"))

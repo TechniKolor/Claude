@@ -3,3 +3,9 @@ docs/
 .DS_Store
 __pycache__/
 *.pyc
+
+# The AF brand pack is licensed to clubs: never commit it
+brand-rules.json
+brand-guide.md
+*.pdf
+Technikolor-AF-brand-pack*

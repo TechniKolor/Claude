@@ -6,7 +6,7 @@ Claude plugins from [Technikolor Media](https://www.technikolormedia.com) for An
 
 AI agents that run a club's local marketing from Claude, working in the owner's own signed-in Chrome:
 
-Seven agents, one per system in the Anytime Fitness ecosystem. Corporate sets the campaign, and the agents localize it for the club:
+Eight agents, one per system in the Anytime Fitness ecosystem. Corporate sets the campaign and the brand, and the agents localize it for the club, on brand:
 
 - **Dashboard agent**: reads what corporate is running (campaign, updates, deadlines, resources and the SOM) and keeps a shared **campaign brief** every other agent builds from. Updates the club website and campaign landing pages, and handles management email, with the owner's yes.
 - **Digital Stack agent**: finds the campaign's creatives, localizes them for the club and downloads them for every channel.
@@ -14,13 +14,15 @@ Seven agents, one per system in the Anytime Fitness ecosystem. Corporate sets th
 - **Meta Ads agent**: performance checks, budget changes, copy edits and new campaigns with Anytime Fitness defaults.
 - **Google Ads agent**: performance checks, search terms and negative keywords, budget changes, responsive search ads, pausing, bid strategies and new campaigns.
 - **YouTube agent**: channel checks, uploads (always Private first), titles and descriptions, publishing and scheduling, comment replies.
-- **Google Business Profile agent** (read-only for now): reviews and listing health; drafts posts and replies from the brief.
+- **Google Business Profile agent** (read-only): reviews and listing health; drafts replies from the brief.
+- **Social agent**: a weekly feed plan built from AF Canada's monthly social media calendar, the campaign brief and localized creatives, with on-brand captions; publishes each approved post to Facebook and Instagram (Meta Business Suite), Google Business Profile and YouTube Shorts; boosts and comment replies with approval; audits and optimizes every profile.
+- **Brand guide in every agent**: each club keeps a private brand pack (the AF brand guide and its rules) on its own computer, installed with `/brand-setup`. Every agent reads it before writing, and the core blocks off-brand copy (brand name, tagline, framework wording, never-use phrases, Instagram limits). The brand pack is never in this repository.
 - **Technikolor core**: an MCP server that enforces the club's rules in code. It applies monthly budget caps, daily change limits, banned wording and offer disclaimers. Nothing goes live without the owner's approval, unless the owner has turned on autopilot for that kind of change within set limits. Every action is logged.
-- **Commands**: `/club-setup`, `/agent-folders`, `/club-briefing`, `/weekly-report`.
+- **Commands**: `/club-setup`, `/brand-setup`, `/agent-folders`, `/club-briefing`, `/weekly-report`.
 
-`/agent-folders` gives each agent its own project folder in `~/Documents/Technikolor-AF/Agents/` (AF Dashboard, AF Digital Stack, AF Club OS, AF Meta Ads, AF Google Ads, AF YouTube, AF Google Business Profile). Every session opened in a folder runs as that agent, so the seven show up by name on the left side of Claude.
+`/agent-folders` gives each agent its own project folder in `~/Documents/Technikolor-AF/Agents/` (AF Dashboard, AF Digital Stack, AF Club OS, AF Meta Ads, AF Google Ads, AF YouTube, AF Google Business Profile, AF Social). Every session opened in a folder runs as that agent, so the eight show up by name on the left side of Claude.
 
-More to come: Business Profile posting with approval, organic social and the daily optimizer.
+More to come: the daily optimizer.
 
 ### Install (Claude desktop app, Code tab)
 
@@ -29,7 +31,7 @@ More to come: Business Profile posting with approval, organic social and the dai
 /plugin install anytime-fitness@technikolor-media
 ```
 
-Then start a new session and run `/club-setup`. You need Claude in Chrome connected, and you sign in to each service yourself. The agents never handle passwords or two-factor codes.
+Then start a new session and run `/club-setup`, then `/brand-setup` with the brand pack Technikolor Media sends you. You need Claude in Chrome connected, and you sign in to each service yourself. The agents never handle passwords or two-factor codes.
 
 Nothing else to install: the core ships as a small self-contained program for macOS 13 or later (Apple silicon and Intel) and Windows 10 or later. You don't need Python or Node.
 
@@ -54,6 +56,7 @@ Push with `git`, not GitHub's web upload. The web upload drops the executable bi
 
 ### Changes
 
+- **0.6.0**: The Anytime Fitness brand guide in every agent and in the core: a private, per-club brand pack (`brand_get`, `/brand-setup`, `af-brand` skill), brand checks in `check_copy` and `propose_action`, and Instagram caption/bio limits. New Social agent (AF Social) with a weekly feed plan, approval-gated publishing to Facebook, Instagram, Google Business Profile and YouTube, boosts, comment replies and profile optimization (`social.post`, `social.boost`, `social.comment_reply`, `profile.update`). The Dashboard agent now records the monthly social media calendar in the brief.
 - **0.5.0**: The AF ecosystem in every agent: a shared campaign brief (`brief_get`, `brief_update`) kept by the new Dashboard agent; an `af-ecosystem` skill; Digital Stack localizes and downloads creatives, and Club OS runs campaigns, payment reminders, automated responses and one-to-one email, each with the owner's yes; CASL checks on Club OS campaigns; `club_setup` merges accounts instead of replacing them.
 - **0.4.0**: Google Ads and YouTube agents; read-only Google Business Profile, Club OS and Digital Stack agents; `/agent-folders` (one project folder per agent); `club_list`; Google and YouTube task types; look-only dry runs on Google Ads, YouTube, Business Profile and Club OS; Google, YouTube and Business Profile character limits in `check_copy` and `propose_action`; agents check they're in the club's Chrome profile.
 - **0.3.0**: The core is now a self-contained program, so the plugin no longer needs Python. Every tool behaves the same as in 0.2.0, and existing club data carries over.

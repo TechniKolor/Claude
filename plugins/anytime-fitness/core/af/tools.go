@@ -479,7 +479,7 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 		return nil, err
 	}
 	isAR := taskType == "clubos.campaign" && pyStr(get(changes, "purpose", "")) == "accounts_receivable"
-	for _, k := range []string{"ad_copy", "headline", "post_text", "reply_text", "message_text", "title", "description"} {
+	for _, k := range []string{"ad_copy", "headline", "post_text", "facebook_text", "reply_text", "message_text", "title", "description"} {
 		if isAR && k == "message_text" {
 			// a payment reminder states the balance; that's not an offer, so only the banned-wording rule applies
 			for _, v := range bannedViolations(prof, pyStr(get(changes, k, ""))) {
@@ -524,6 +524,11 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 	violations = append(violations, adDisclaimerViolations(adParts)...)
 	if taskType == "clubos.campaign" {
 		violations = append(violations, caslViolations(changes)...)
+	}
+	if taskType == "profile.update" {
+		for _, v := range brandViolations(pack, pyStr(get(changes, "new_value", ""))) {
+			violations = append(violations, "new_value: "+v)
+		}
 	}
 	if taskType == "social.boost" {
 		bv, err := boostViolations(prof, changes)

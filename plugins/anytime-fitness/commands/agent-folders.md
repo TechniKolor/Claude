@@ -1,10 +1,10 @@
 ---
-description: Put the seven Anytime Fitness agents on the left side of Claude, each as its own project folder that always runs as that agent.
+description: Put the eight Anytime Fitness agents on the left side of Claude, each as its own project folder that always runs as that agent.
 argument-hint: "[club-id]"
 ---
-Set up the seven agent folders for club `$ARGUMENTS`. If no club is given, call `club_list`: one club, use it; several, ask which should be the default; none, tell the owner to run `/club-setup` first and stop. Call `club_get` for the club's name.
+Set up the eight agent folders for club `$ARGUMENTS`. If no club is given, call `club_list`: one club, use it; several, ask which should be the default; none, tell the owner to run `/club-setup` first and stop. Call `club_get` for the club's name.
 
-1. **Folders.** Under `~/Documents/Technikolor-AF/Agents/` (on Windows, `%USERPROFILE%\Documents\Technikolor-AF\Agents\`), make sure these seven folders exist:
+1. **Folders.** Under `~/Documents/Technikolor-AF/Agents/` (on Windows, `%USERPROFILE%\Documents\Technikolor-AF\Agents\`), make sure these eight folders exist:
 
    | Folder | Agent | What it does |
    |---|---|---|
@@ -15,6 +15,7 @@ Set up the seven agent folders for club `$ARGUMENTS`. If no club is given, call 
    | `AF Club OS` | `anytime-fitness:club-os` | Leads, members, payment reminders, campaigns, one-to-one email |
    | `AF Dashboard` | `anytime-fitness:dashboard` | What corporate is running, the campaign brief, website and landing pages, management email |
    | `AF Digital Stack` | `anytime-fitness:digital-stack` | Localized franchise creatives for every channel |
+   | `AF Social` | `anytime-fitness:social` | Weekly feed plan and approved posts on Facebook, Instagram, Google and YouTube; profile optimization |
 
 2. **Make each folder run as its agent.** In each folder, write `.claude/settings.json` with `"agent"` set to that folder's agent. If the file already exists, change only the `agent` key and keep everything else.
 
