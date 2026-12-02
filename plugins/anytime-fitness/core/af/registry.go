@@ -60,8 +60,10 @@ var Tools = []Tool{
 		"website":           desc(tObject, "hours, banner, staff_photos"),
 		"corporate_updates": Obj{"type": "array", "items": tObject, "description": "[{date, title, summary}]"},
 		"brand_notes":       desc(strArray(), "Short notes from the SOM and resources"),
+		"social_calendar":   desc(tObject, "The month's AF social media planning calendar: month, theme, dated posts [{date, title, creative, notes}], campaign dates, trends"),
 		"updated_by":        desc(tString, "Agent name, e.g. dashboard")}),
 		"club_id"), (*Engine).briefUpdate},
+	{"brand_get", "Read the Anytime Fitness brand pack installed on this computer: voice, tagline and naming rules, colours, logo, type, photography, social and hashtag rules, plus the paths to the full brand guide (markdown and PDF). Read it before writing copy, captions or choosing creatives.", schema(Obj{}), (*Engine).brandGet},
 	{"task_types", "List every task type propose_action understands, with what goes in `changes`.", schema(Obj{}), (*Engine).taskTypes},
 	{"plan_budget_steps", "Split a budget change bigger than the daily change limit into allowed steps (one per day).", schema(with(Obj{
 		"current_daily_budget": tNumber, "target_daily_budget": tNumber}),
@@ -70,9 +72,9 @@ var Tools = []Tool{
 		"days_left_in_month": tNumber,
 		"observations":       Obj{"type": "array", "items": tObject, "description": "Per campaign/ad set: id, name, channel, live_daily_budget, max_daily_spend, month_spend, frequency, cost_per_result_change_pct, ctr_change_pct"}}),
 		"club_id", "observations"), (*Engine).paceCheck},
-	{"check_copy", "Check ad/post/reply/message copy against banned words, offer-disclaimer rules and, with format, the platform's character limit.", schema(with(Obj{
+	{"check_copy", "Check ad/post/reply/message copy against banned words, offer-disclaimer rules, the Anytime Fitness brand rules (built-in plus the brand pack) and, with format, the platform's character and hashtag limits.", schema(with(Obj{
 		"text":   tString,
-		"format": Obj{"type": "string", "enum": copyFormats(), "description": "Optional character limit to check: google_headline 30, google_description 90, google_path 15, youtube_title 100, youtube_description 5000, gbp_post 1500"}}),
+		"format": Obj{"type": "string", "enum": copyFormats(), "description": "Optional character limit to check: google_headline 30, google_description 90, google_path 15, youtube_title 100, youtube_description 5000, gbp_post 1500, instagram_caption 2200 (and 30 hashtags), instagram_bio 150"}}),
 		"club_id", "text"), (*Engine).checkCopy},
 	{"propose_action", "REQUIRED before any change that goes live, spends money, or messages anyone. Runs the rules and returns blocked / pending_approval / auto_approved.", schema(with(Obj{
 		"channel":   Obj{"type": "string", "enum": []string{"meta", "google", "gbp", "social", "youtube", "clubos", "email", "dashboard", "digitalstack"}},

@@ -17,9 +17,11 @@ FAILS = []
 
 
 class Server:
-    def __init__(self, data):
-        self.p = subprocess.Popen(SERVER_CMD, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  text=True, env={**os.environ, "TECHNIKOLOR_AF_DATA": data})
+    def __init__(self, data, brand=None):
+        # the brand pack defaults to an empty folder inside data, so a pack installed on this computer can't leak in
+        self.p = subprocess.Popen(SERVER_CMD, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                                  env={**os.environ, "TECHNIKOLOR_AF_DATA": data,
+                                       "TECHNIKOLOR_AF_BRAND": brand or os.path.join(data, "_no-brand-pack")})
         self.n = 0
         self.rpc("initialize", {"protocolVersion": "2025-06-18"})
 
@@ -134,6 +136,7 @@ def main():
 
     channels()
     ecosystem()
+    brand()
     print(f"\n{'ALL PASSED' if not FAILS else str(len(FAILS)) + ' FAILED'}")
     sys.exit(1 if FAILS else 0)
 
@@ -214,6 +217,40 @@ def ecosystem():
         tts = s.call("task_types")
         for k in ("dashboard.website_update", "dashboard.landing_page", "digitalstack.localize", "digitalstack.download",
                   "clubos.automation", "clubos.record_update"):
+            check(f"task type known: {k}", k in tts)
+        s.close()
+
+
+def brand():
+    """0.6.0: brand pack, brand rules in check_copy and propose_action, social task types."""
+    with tempfile.TemporaryDirectory() as data, tempfile.TemporaryDirectory() as bdir:
+        s = Server(data, bdir)
+        C = "test-club"
+        s.call("club_setup", club_id=C, name="Test")
+        g = s.call("brand_get")
+        check("brand_get without a pack says not installed", g.get("installed") is False and "/brand-setup" in str(g.get("next")))
+        bad = lambda t, sub, **kw: sub in str(s.call("check_copy", club_id=C, text=t, **kw).get("violations"))
+        ok = lambda t: s.call("check_copy", club_id=C, text=t).get("ok") is True
+        check("misspelt brand name", bad("Join AnyTime Fitness today.", "Anytime Fitness"))
+        check("correct brand name, address and hashtag ok", ok("Anytime Fitness Surrey. anytimefitness.com #anytimefitness"))
+        check("tagline alone blocked", bad("That's Real AF.", "tagline"))
+        check("tagline after headline ok", ok("We build more than muscle here. That’s Real AF."))
+        check("Hell yeah as tagline blocked", bad("Hell yeah!", "Hell yeah"))
+        check("framework wording blocked", bad("We exist to ignite self-confidence.", "framework"))
+        check("Ted Lasso blocked", bad("Be the Ted Lasso of your gym.", "Ted Lasso"))
+        check("31 hashtags blocked", bad("Hi " + " ".join(f"#t{i}" for i in range(31)), "30 hashtags", format="instagram_caption"))
+        with open(os.path.join(bdir, "brand-rules.json"), "w") as f:
+            json.dump({"version": "test pack", "never_use": [{"phrase": "beach body", "why": "body shaming"}]}, f)
+        g = s.call("brand_get")
+        check("brand_get reads the pack", g.get("installed") is True and (g.get("rules") or {}).get("version") == "test pack")
+        check("pack never_use blocked", bad("Get your beach body.", "body shaming"))
+        r = s.call("propose_action", club_id=C, channel="social", task_type="social.post", summary="x",
+                   changes={"platforms": ["facebook", "instagram"], "post_text": "That's Real AF"})
+        check("propose_action applies brand rules", r.get("status") == "blocked")
+        r = s.call("propose_action", club_id=C, channel="social", task_type="social.boost", summary="x", changes={"post": "x"})
+        check("boost needs total_budget and days", r.get("status") == "blocked" and "total_budget" in str(r.get("violations")))
+        tts = s.call("task_types")
+        for k in ("social.post", "social.boost", "social.comment_reply", "profile.update"):
             check(f"task type known: {k}", k in tts)
         s.close()
 

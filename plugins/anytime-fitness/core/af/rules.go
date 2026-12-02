@@ -13,7 +13,7 @@ import (
 
 const (
 	ServerName           = "technikolor-core"
-	ServerVersion        = "0.5.0"
+	ServerVersion        = "0.6.0"
 	autopilotOfferAfter  = 3 // approved manual runs of a task type before offering autopilot
 	daysPerMonth         = 30.4
 	defaultChangeLimitPc = 20
@@ -38,7 +38,10 @@ var TaskTypes = func() *OMap {
 		{"gbp.post", "Publish a Google Business Profile post. changes: post_text."},
 		{"gbp.review_reply", "Reply to a Google review. changes: reply_text."},
 		{"gbp.hours_or_info", "Change hours, photos or business info."},
-		{"social.post", "Publish an organic Facebook/Instagram post or Reel. changes: post_text."},
+		{"social.post", "Publish or schedule an organic Facebook/Instagram post, Reel or Story through Meta Business Suite. changes: platforms (facebook, instagram), format (post, reel, story), post_text, creative (Digital Stack name or file), hashtags, publish_at (empty = now), feed_plan_item."},
+		{"social.boost", "Boost a published Facebook/Instagram post (spends money). changes: post, total_budget, days, audience_description."},
+		{"social.comment_reply", "Reply to a comment or message on the club's Facebook/Instagram. changes: reply_text."},
+		{"profile.update", "Optimize a profile: Facebook page, Instagram bio, YouTube channel or Business Profile (avatar, cover, bio, hours, links, contact). changes: platform, field, current_value, new_value, file."},
 		{"youtube.upload", "Upload a video to the club's channel as Private. changes: file, title, description, made_for_kids (false), altered_content."},
 		{"youtube.publish", "Make a Private video Public or Unlisted, or schedule it. changes: video_id, visibility, publish_at."},
 		{"youtube.edit_details", "Edit a video's title (100 characters max), description (5000), tags, thumbnail or playlists. changes: video_id, title, description, tags, thumbnail, playlists."},
@@ -109,6 +112,10 @@ var dryRunNotes = map[string]string{
 	"digitalstack": "DRY RUN on Digital Stack = LOOK ONLY. Localizing saves a customized copy and downloads create files, so " +
 		"do not fill in, customize, download or order anything. Open the creative, confirm its formats, languages and " +
 		"what localizing would fill in, screenshot, then record_result with outcome 'dry_run'.",
+	"social": "DRY RUN on Facebook/Instagram = LOOK ONLY. Meta Business Suite saves drafts and publishes or schedules on " +
+		"Publish, Schedule or Boost, so do not type into the composer, attach media, or click Publish, Schedule, Save or " +
+		"Boost. Open the view, confirm where the post would go and the exact control, screenshot, then record_result " +
+		"with outcome 'dry_run'.",
 	"default": "DRY RUN: do not change anything that saves automatically. Go only as far as the site lets you without saving " +
 		"or sending, screenshot, then record_result with outcome 'dry_run'.",
 }
@@ -124,6 +131,8 @@ var copyLimits = map[string]struct {
 	"youtube_title":       {"a YouTube title", 100},
 	"youtube_description": {"a YouTube description", 5000},
 	"gbp_post":            {"a Business Profile post", 1500},
+	"instagram_caption":   {"an Instagram caption", 2200},
+	"instagram_bio":       {"an Instagram bio", 150},
 }
 
 func copyFormats() []string {
@@ -154,6 +163,7 @@ var listCopyFields = [][2]string{{"headlines", "google_headline"}, {"description
 var channelCopyFields = map[string][][2]string{
 	"youtube": {{"title", "youtube_title"}, {"description", "youtube_description"}},
 	"gbp":     {{"post_text", "gbp_post"}},
+	"social":  {{"post_text", "instagram_caption"}},
 }
 
 // channelNames are how warnings name a channel.

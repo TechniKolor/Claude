@@ -316,3 +316,80 @@ func TestEcosystem(t *testing.T) {
 		check("task type known: "+k, tt[k] != nil)
 	}
 }
+
+func TestBrand(t *testing.T) {
+	data, brand := t.TempDir(), t.TempDir()
+	c := &client{t: t, s: &Server{Engine: &af.Engine{DataRoot: data, BrandDir: brand, Now: func() time.Time { return time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC) }}}}
+	check := func(name string, ok bool) {
+		t.Helper()
+		if !ok {
+			t.Errorf("FAIL %s", name)
+		}
+	}
+	c.rpc("initialize", M{"protocolVersion": "2025-06-18"})
+	const C = "test-club"
+	c.call("club_setup", M{"club_id": C, "name": "Test"})
+
+	g := c.call("brand_get", M{})
+	check("brand_get without a pack says not installed", g["error"] == nil && g["installed"] == false && strings.Contains(fmt.Sprint(g["next"]), "/brand-setup"))
+	cc := func(text string, extra ...M) M {
+		a := M{"club_id": C, "text": text}
+		for _, e := range extra {
+			for k, v := range e {
+				a[k] = v
+			}
+		}
+		return c.call("check_copy", a)
+	}
+	r := cc("Real plans. Real coaching. Right in your neighbourhood.")
+	check("clean copy ok, says pack missing", r["ok"] == true && r["brand_pack"] == false)
+
+	has := func(r M, sub string) bool { return strings.Contains(fmt.Sprint(r["violations"]), sub) }
+	check("misspelt brand name", has(cc("Join AnyTime Fitness today."), "Anytime Fitness"))
+	check("brand name with space", has(cc("Any Time Fitness Surrey"), "Anytime Fitness"))
+	check("correct and ALL CAPS brand name ok", cc("Anytime Fitness Surrey. ANYTIME FITNESS THE GRAND. anytimefitness.com #anytimefitness")["ok"] == true)
+	check("tagline alone blocked", has(cc("That's Real AF."), "tagline"))
+	check("tagline after headline ok", cc("We build more than muscle here. That's Real AF.")["ok"] == true)
+	check("tagline misspelt", has(cc("Strong starts here. Thats real AF"), "That's Real AF"))
+	check("curly apostrophe tagline ok", cc("Strong starts here. That’s Real AF.")["ok"] == true)
+	check("hashtag thatsrealaf ok", cc("New week, new plan. #thatsrealaf")["ok"] == true)
+	check("Hell yeah as tagline blocked", has(cc("Hell yeah!"), "Hell yeah"))
+	check("Hell yeah in copy ok", cc("Your first PT session is booked? Hell yeah! See you Monday.")["ok"] == true)
+	check("framework wording blocked", has(cc("We exist to ignite self-confidence for one and for all."), "framework"))
+	check("Ted Lasso blocked", has(cc("Be the Ted Lasso of your gym."), "Ted Lasso"))
+	caption := "Fitmas is here."
+	for i := 0; i < 31; i++ {
+		caption += fmt.Sprintf(" #tag%d", i)
+	}
+	check("instagram hashtags over 30 blocked", has(cc(caption, M{"format": "instagram_caption"}), "30 hashtags"))
+
+	os.WriteFile(filepath.Join(brand, "brand-rules.json"), []byte(`{"version":"test pack","never_use":[{"phrase":"beach body","why":"body shaming"}],"hashtags":{"brand":["#thatsrealaf"]}}`), 0o644)
+	os.WriteFile(filepath.Join(brand, "brand-guide.md"), []byte("# Guide"), 0o644)
+	g = c.call("brand_get", M{})
+	rules, _ := g["rules"].(M)
+	check("brand_get reads the pack", g["installed"] == true && rules["version"] == "test pack" && strings.HasSuffix(fmt.Sprint(g["guide"]), "brand-guide.md"))
+	r = cc("Get your beach body at Anytime Fitness.")
+	check("pack never_use blocked with why", r["brand_pack"] == true && has(r, "beach body") && has(r, "body shaming"))
+
+	p := c.call("propose_action", M{"club_id": C, "channel": "social", "task_type": "social.post", "summary": "x",
+		"changes": M{"platforms": []any{"facebook", "instagram"}, "post_text": "That's Real AF", "publish_at": "2026-12-07T09:00"}})
+	check("propose_action applies brand rules", p["status"] == "blocked" && strings.Contains(fmt.Sprint(p["violations"]), "post_text"))
+	p = c.call("propose_action", M{"club_id": C, "channel": "google", "task_type": "google.edit_copy", "summary": "x",
+		"changes": M{"headlines": []any{"AnyTime Fitness Surrey"}, "descriptions": []any{"Real coaching near you."}}})
+	check("brand rules on RSA headlines", p["status"] == "blocked" && strings.Contains(fmt.Sprint(p["violations"]), "headlines[0]"))
+	p = c.call("propose_action", M{"club_id": C, "channel": "social", "task_type": "social.boost", "summary": "x", "changes": M{"post": "Fitmas"}})
+	check("boost needs total_budget and days", p["status"] == "blocked" && strings.Contains(fmt.Sprint(p["violations"]), "total_budget"))
+	c.call("club_setup", M{"club_id": C, "monthly_caps": M{"meta": 100}})
+	p = c.call("propose_action", M{"club_id": C, "channel": "social", "task_type": "social.boost", "summary": "x", "changes": M{"post": "Fitmas", "total_budget": 150, "days": 7}})
+	check("boost over the Meta cap blocked", p["status"] == "blocked" && strings.Contains(fmt.Sprint(p["violations"]), "cap"))
+	p = c.call("propose_action", M{"club_id": C, "channel": "social", "task_type": "social.post", "summary": "x", "changes": M{"post_text": "Fitmas starts Monday."}})
+	note, _ := p["dry_run_note"].(string)
+	check("social dry run note is look-only", strings.HasPrefix(note, "DRY RUN on ") && strings.Contains(note, "LOOK ONLY"))
+	tt := c.call("task_types", M{})
+	for _, k := range []string{"social.post", "social.boost", "profile.update"} {
+		check("task type known: "+k, tt[k] != nil)
+	}
+	c.call("brief_update", M{"club_id": C, "social_calendar": M{"month": "2026-12", "theme": "Finish strong"}})
+	b := c.call("brief_get", M{"club_id": C})["brief"].(M)
+	check("brief keeps social_calendar", b["social_calendar"] != nil)
+}

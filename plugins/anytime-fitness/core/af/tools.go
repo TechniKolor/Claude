@@ -143,7 +143,7 @@ func (e *Engine) clubList(a Obj) (any, error) {
 }
 
 // briefSections are the parts of the campaign brief; brief_update replaces each one it is given.
-var briefSections = []string{"campaign", "creatives", "website", "corporate_updates", "brand_notes"}
+var briefSections = []string{"campaign", "creatives", "website", "corporate_updates", "brand_notes", "social_calendar"}
 
 func (e *Engine) briefGet(a Obj) (any, error) {
 	cid, err := req(a, "club_id")
@@ -426,6 +426,11 @@ func (e *Engine) checkCopy(a Obj) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	pack, err := e.loadBrandPack()
+	if err != nil {
+		return nil, err
+	}
+	v = append(v, brandViolations(pack, pyStr(text))...)
 	if f := get(a, "format", nil); truthy(f) {
 		lv, err := lengthViolation(pyStr(f), pyStr(text))
 		if err != nil {
@@ -434,8 +439,11 @@ func (e *Engine) checkCopy(a Obj) (any, error) {
 		if lv != "" {
 			v = append(v, lv)
 		}
+		if hv := hashtagViolation(pyStr(f), pyStr(text)); hv != "" {
+			v = append(v, hv)
+		}
 	}
-	return Obj{"ok": len(v) == 0, "violations": v}, nil
+	return Obj{"ok": len(v) == 0, "violations": v, "brand_pack": pack != nil}, nil
 }
 
 func (e *Engine) proposeAction(a Obj) (any, error) {
@@ -466,6 +474,10 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 	if _, ok := TaskTypes.M[taskType]; !ok {
 		warnings = append(warnings, fmt.Sprintf("Unknown task type '%s'. Known types: %s", taskType, strings.Join(sortedTaskTypes(), ", ")))
 	}
+	pack, err := e.loadBrandPack()
+	if err != nil {
+		return nil, err
+	}
 	isAR := taskType == "clubos.campaign" && pyStr(get(changes, "purpose", "")) == "accounts_receivable"
 	for _, k := range []string{"ad_copy", "headline", "post_text", "reply_text", "message_text", "title", "description"} {
 		if isAR && k == "message_text" {
@@ -478,6 +490,14 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 		vs, err := copyViolations(prof, get(changes, k, ""))
 		if err != nil {
 			return nil, err
+		}
+		if s, ok := get(changes, k, "").(string); ok {
+			vs = append(vs, brandViolations(pack, s)...)
+			if k == "post_text" && pyStr(channel) == "social" {
+				if hv := hashtagViolation("instagram_caption", s); hv != "" {
+					vs = append(vs, hv)
+				}
+			}
 		}
 		for _, v := range vs {
 			violations = append(violations, k+": "+v)
@@ -492,7 +512,7 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 				s = pyStr(it)
 			}
 			adParts[lf[0]] = append(adParts[lf[0]], s)
-			vs := bannedViolations(prof, s)
+			vs := append(bannedViolations(prof, s), brandViolations(pack, s)...)
 			if lv, _ := lengthViolation(lf[1], s); lv != "" {
 				vs = append(vs, lv)
 			}
@@ -504,6 +524,17 @@ func (e *Engine) proposeAction(a Obj) (any, error) {
 	violations = append(violations, adDisclaimerViolations(adParts)...)
 	if taskType == "clubos.campaign" {
 		violations = append(violations, caslViolations(changes)...)
+	}
+	if taskType == "social.boost" {
+		bv, err := boostViolations(prof, changes)
+		if err != nil {
+			return nil, err
+		}
+		violations = append(violations, bv...)
+	}
+	if pack == nil && (pyStr(channel) == "social" || strings.HasSuffix(taskType, "copy") || strings.HasSuffix(taskType, "campaign") ||
+		strings.HasSuffix(taskType, "post") || taskType == "profile.update" || strings.HasPrefix(taskType, "youtube.")) {
+		warnings = append(warnings, "The brand pack isn't installed (run /brand-setup), so only the built-in brand checks ran.")
 	}
 	for _, cf := range channelCopyFields[pyStr(channel)] {
 		if s, ok := get(changes, cf[0], nil).(string); ok {

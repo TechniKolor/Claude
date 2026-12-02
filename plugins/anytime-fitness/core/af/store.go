@@ -17,6 +17,8 @@ import (
 // stdio server (package mcp) and, later, a hosted server wrap it.
 type Engine struct {
 	DataRoot string
+	// BrandDir holds the private brand pack (brand-rules.json, brand-guide.md, the PDF).
+	BrandDir string
 	// Now is the clock (UTC). Tests may replace it.
 	Now func() time.Time
 }
@@ -27,7 +29,7 @@ func NewEngine() *Engine {
 	if root == "" {
 		root = "~/.technikolor-af"
 	}
-	return &Engine{DataRoot: expandUser(root), Now: func() time.Time { return time.Now().UTC() }}
+	return &Engine{DataRoot: expandUser(root), BrandDir: defaultBrandDir(), Now: func() time.Time { return time.Now().UTC() }}
 }
 
 func expandUser(p string) string {
