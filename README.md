@@ -56,6 +56,7 @@ Push with `git`, not GitHub's web upload. The web upload drops the executable bi
 
 ### Changes
 
+- **0.6.3**: The Mac core ships as two smaller files (Apple silicon and Intel) with a tiny launcher that picks the right one, so every file is under the plugin directory's 5 MiB limit. Nothing changes for clubs.
 - **0.6.2**: Public name "Technikolormedia.com x Anytime Fitness CANADA", built with the written approval of Anytime Fitness Canada.
 - **0.6.1**: `/brand-setup` installs the brand pack from the club's private Google Drive folder (two small files; the PDF stays in Drive and agents view it there), plugin icon, license, and the sites the plugin works on declared for Claude's plugin directory.
 - **0.6.0**: The Anytime Fitness brand guide in every agent and in the core: a private, per-club brand pack (`brand_get`, `/brand-setup`, `af-brand` skill), brand checks in `check_copy` and `propose_action`, and Instagram caption/bio limits. New Social agent (AF Social) with a weekly feed plan, approval-gated publishing to Facebook, Instagram, Google Business Profile and YouTube, boosts, comment replies and profile optimization (`social.post`, `social.boost`, `social.comment_reply`, `profile.update`). The Dashboard agent now records the monthly social media calendar in the brief.
