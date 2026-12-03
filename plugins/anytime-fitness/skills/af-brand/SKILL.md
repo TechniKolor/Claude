@@ -8,10 +8,11 @@ description: The Anytime Fitness brand guide every Technikolor agent follows, ve
 Everything an agent makes for the club has to be on brand: ad copy, captions, review replies, emails, campaign messages, video titles, profile bios, and every creative you choose or localize. The rules come from the AF Brand Style Guide and the AF Canada dashboard.
 
 ## Load the brand pack first
-1. Call `brand_get`. It returns the club's private **brand pack**: `rules` (the distilled guide), `guide` (the brand study, a markdown file) and `pdf` (the full guide).
+1. Call `brand_get`. It returns the club's private **brand pack**: `rules` (the distilled guide), `guide` (the brand study, a markdown file) and, only on older installs, `pdf` (a local copy of the full guide).
 2. **Read the `guide` file** with the Read tool before your first piece of content in a session. Use `rules` for exact values (colours, minimum sizes, hashtags, approved headlines, never-use phrases).
-3. If `installed` is false, tell the owner the brand pack isn't installed and that `/brand-setup` installs it from the pack Technikolor Media sent. Until then, follow the built-in checks it lists and the summary below, and use Digital Stack creatives exactly as they are (no new designs).
-4. The brand pack is private to the club. Never upload it, paste it into a site, attach it to an email or copy its contents out. Quote a line at most.
+3. **The full guide (PDF) lives in the club's private Google Drive folder**, saved as `accounts.brand_drive` in `club_get`. When you need a detail `rules` and `guide` don't cover (a logo lock-up, clear space, a layout example), open that link in the club's Chrome profile and view the PDF there. Read only: don't download it, re-share it, or paste the link anywhere. No link and no local `pdf`? Work from `rules` and `guide`, and tell the owner they can add the link with `/brand-setup <Drive link>`.
+4. If `installed` is false, tell the owner the brand pack isn't installed and that `/brand-setup` installs it from the Google Drive link Technikolor Media sent. Until then, follow the built-in checks it lists and the summary below, and use Digital Stack creatives exactly as they are (no new designs).
+5. The brand pack is private to the club. Never upload it, paste it into a site, attach it to an email or copy its contents out. Quote a line at most.
 
 ## What the core checks for you
 `check_copy` and `propose_action` block copy that breaks these. Run every piece through `check_copy` (with `format` when the platform has a limit) before showing it to the owner:
