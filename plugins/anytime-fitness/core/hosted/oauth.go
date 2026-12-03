@@ -48,51 +48,107 @@ type token struct {
 }
 
 type authCode struct {
-	account   Account
-	client    string
-	redirect  string
-	challenge string
-	expires   time.Time
+	Account    string `json:"account"`
+	Generation int    `json:"generation"`
+	Client     string `json:"client"`
+	Redirect   string `json:"redirect"`
+	Challenge  string `json:"challenge"`
+	Expires    int64  `json:"expires"`
 }
 
 type oauthState struct {
-	Clients map[string]client `json:"clients"`
-	Tokens  map[string]token  `json:"tokens"` // by SHA-256 of the token
+	Clients map[string]client   `json:"clients"`
+	Tokens  map[string]token    `json:"tokens"` // by SHA-256 of the token
+	Codes   map[string]authCode `json:"codes"`  // pending sign-in codes, by SHA-256
+	Fails   map[string][]int64  `json:"fails"`  // wrong access codes per client IP (unix times)
 }
 
-// OAuth holds clients and tokens (persisted in oauth.json) and pending codes (memory only).
+const (
+	maxFails   = 10
+	failWindow = 15 * time.Minute
+)
+
+// OAuth holds clients, tokens, pending codes and failed attempts in oauth.json.
+// Every operation runs under lock(), which takes a file lock and rereads the
+// file, so it works both as one long-running server and as CGI (one process per request).
 type OAuth struct {
 	path     string
 	accounts *Accounts
 	mu       sync.Mutex
+	release  func()
 	st       oauthState
-	codes    map[string]authCode
-	limiter  *limiter
 	now      func() time.Time
 }
 
+func (s *oauthState) fill() {
+	if s.Clients == nil {
+		s.Clients = map[string]client{}
+	}
+	if s.Tokens == nil {
+		s.Tokens = map[string]token{}
+	}
+	if s.Codes == nil {
+		s.Codes = map[string]authCode{}
+	}
+	if s.Fails == nil {
+		s.Fails = map[string][]int64{}
+	}
+}
+
+// lock takes the in-process and file locks and loads the current state.
+func (o *OAuth) lock() {
+	o.mu.Lock()
+	release, err := lockFile(o.path + ".lock")
+	if err != nil {
+		release = func() {}
+	}
+	o.release = release
+	if b, err := os.ReadFile(o.path); err == nil {
+		var st oauthState
+		if json.Unmarshal(b, &st) == nil {
+			o.st = st
+		}
+	}
+	o.st.fill()
+}
+
+func (o *OAuth) unlock() {
+	o.release()
+	o.mu.Unlock()
+}
+
+// recentFails prunes and returns the failures within the window. Caller holds the lock.
+func (o *OAuth) recentFails(ip string) int {
+	cut := o.now().Add(-failWindow).Unix()
+	kept := []int64{}
+	for _, t := range o.st.Fails[ip] {
+		if t > cut {
+			kept = append(kept, t)
+		}
+	}
+	if len(kept) == 0 {
+		delete(o.st.Fails, ip)
+	} else {
+		o.st.Fails[ip] = kept
+	}
+	return len(kept)
+}
+
 func OpenOAuth(dataDir string, accounts *Accounts) (*OAuth, error) {
-	o := &OAuth{path: filepath.Join(dataDir, "oauth.json"), accounts: accounts,
-		st: oauthState{Clients: map[string]client{}, Tokens: map[string]token{}}, codes: map[string]authCode{},
-		limiter: newLimiter(10, 15*time.Minute), now: time.Now}
+	o := &OAuth{path: filepath.Join(dataDir, "oauth.json"), accounts: accounts, now: time.Now}
 	b, err := os.ReadFile(o.path)
 	if err == nil {
 		if err := json.Unmarshal(b, &o.st); err != nil {
 			return nil, err
 		}
-		if o.st.Clients == nil {
-			o.st.Clients = map[string]client{}
-		}
-		if o.st.Tokens == nil {
-			o.st.Tokens = map[string]token{}
-		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, err
 	}
+	o.st.fill()
 	return o, nil
 }
 
-// saveLocked prunes expired tokens and writes oauth.json. Caller holds o.mu.
+// saveLocked prunes expired tokens and codes and writes oauth.json. Caller holds the lock.
 func (o *OAuth) saveLocked() error {
 	now := o.now().Unix()
 	for h, t := range o.st.Tokens {
@@ -100,14 +156,22 @@ func (o *OAuth) saveLocked() error {
 			delete(o.st.Tokens, h)
 		}
 	}
+	for h, c := range o.st.Codes {
+		if c.Expires < now {
+			delete(o.st.Codes, h)
+		}
+	}
+	if len(o.st.Fails) > 10000 { // don't grow without bound under attack
+		o.st.Fails = map[string][]int64{}
+	}
 	return writeJSON(o.path, o.st)
 }
 
 // AccountForToken returns the account an access token belongs to.
 func (o *OAuth) AccountForToken(tok string) (Account, bool) {
-	o.mu.Lock()
+	o.lock()
 	t, ok := o.st.Tokens[HashSecret(tok)]
-	o.mu.Unlock()
+	o.unlock()
 	if !ok || t.Refresh || t.Expires < o.now().Unix() {
 		return Account{}, false
 	}
@@ -214,15 +278,15 @@ func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
 		c.SecretHash = HashSecret(secret)
 	}
 	o := h.OAuth
-	o.mu.Lock()
+	o.lock()
 	if len(o.st.Clients) >= maxClients {
-		o.mu.Unlock()
+		o.unlock()
 		oauthError(w, 503, "temporarily_unavailable", "Too many registered clients")
 		return
 	}
 	o.st.Clients[c.ID] = c
 	err := o.saveLocked()
-	o.mu.Unlock()
+	o.unlock()
 	if err != nil {
 		serverError(w, err)
 		return
@@ -252,9 +316,9 @@ type authRequest struct {
 func (h *Handler) parseAuthRequest(v url.Values) (authRequest, string, string) {
 	ar := authRequest{ClientID: v.Get("client_id"), RedirectURI: v.Get("redirect_uri"), State: v.Get("state"),
 		Challenge: v.Get("code_challenge"), Resource: v.Get("resource"), Scope: v.Get("scope")}
-	h.OAuth.mu.Lock()
+	h.OAuth.lock()
 	c, ok := h.OAuth.st.Clients[ar.ClientID]
-	h.OAuth.mu.Unlock()
+	h.OAuth.unlock()
 	if !ok {
 		return ar, "page", "This sign-in link is from an app that isn't registered. Start again from Claude."
 	}
@@ -331,26 +395,34 @@ func (h *Handler) authorize(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		ip := h.clientIP(r)
-		if !h.OAuth.limiter.allow(ip) {
+		o := h.OAuth
+		o.lock()
+		tooMany := o.recentFails(ip) >= maxFails
+		o.unlock()
+		if tooMany {
 			renderSignIn(w, 429, ar, "Too many wrong codes. Wait 15 minutes and try again, or ask Technikolor Media for a new code.", true)
 			return
 		}
 		acc, ok := h.OAuth.accounts.ByCode(r.PostForm.Get("access_code"))
 		if !ok {
-			h.OAuth.limiter.fail(ip)
+			o.lock()
+			o.recentFails(ip)
+			o.st.Fails[ip] = append(o.st.Fails[ip], o.now().Unix())
+			o.saveLocked()
+			o.unlock()
 			renderSignIn(w, 401, ar, "That access code didn't work. Check it against the one Technikolor Media sent you.", true)
 			return
 		}
 		code := randomToken("tkac_")
-		h.OAuth.mu.Lock()
-		now := h.OAuth.now()
-		for k, c := range h.OAuth.codes {
-			if now.After(c.expires) {
-				delete(h.OAuth.codes, k)
-			}
+		o.lock()
+		o.st.Codes[HashSecret(code)] = authCode{Account: acc.ID, Generation: acc.Generation, Client: ar.ClientID,
+			Redirect: ar.RedirectURI, Challenge: ar.Challenge, Expires: o.now().Add(codeTTL).Unix()}
+		err := o.saveLocked()
+		o.unlock()
+		if err != nil {
+			serverError(w, err)
+			return
 		}
-		h.OAuth.codes[HashSecret(code)] = authCode{account: acc, client: ar.ClientID, redirect: ar.RedirectURI, challenge: ar.Challenge, expires: now.Add(codeTTL)}
-		h.OAuth.mu.Unlock()
 		h.logf("sign-in account=%s client=%q", acc.ID, ar.client.Name)
 		redirectWith(w, r, ar.RedirectURI, map[string]string{"code": code, "state": ar.State, "iss": h.BaseURL})
 	default:
@@ -413,9 +485,9 @@ func (o *OAuth) authClient(r *http.Request) (client, bool) {
 	} else {
 		id, secret = r.PostForm.Get("client_id"), r.PostForm.Get("client_secret")
 	}
-	o.mu.Lock()
+	o.lock()
 	c, ok := o.st.Clients[id]
-	o.mu.Unlock()
+	o.unlock()
 	if !ok {
 		return client{}, false
 	}
@@ -445,30 +517,31 @@ func (h *Handler) token(w http.ResponseWriter, r *http.Request) {
 	switch r.PostForm.Get("grant_type") {
 	case "authorization_code":
 		key := HashSecret(r.PostForm.Get("code"))
-		o.mu.Lock()
-		ac, found := o.codes[key]
-		delete(o.codes, key) // single use, even when the rest fails
-		o.mu.Unlock()
-		if !found || o.now().After(ac.expires) || ac.client != c.ID {
+		o.lock()
+		ac, found := o.st.Codes[key]
+		delete(o.st.Codes, key) // single use, even when the rest fails
+		o.saveLocked()
+		o.unlock()
+		if !found || o.now().Unix() > ac.Expires || ac.Client != c.ID {
 			oauthError(w, 400, "invalid_grant", "The code is wrong, used or expired. Connect again.")
 			return
 		}
-		if ru := r.PostForm.Get("redirect_uri"); ru != "" && ru != ac.redirect {
+		if ru := r.PostForm.Get("redirect_uri"); ru != "" && ru != ac.Redirect {
 			oauthError(w, 400, "invalid_grant", "redirect_uri doesn't match")
 			return
 		}
-		if !pkceOK(r.PostForm.Get("code_verifier"), ac.challenge) {
+		if !pkceOK(r.PostForm.Get("code_verifier"), ac.Challenge) {
 			oauthError(w, 400, "invalid_grant", "PKCE check failed")
 			return
 		}
-		acc, ok := o.accounts.Get(ac.account.ID)
-		if !ok || acc.Generation != ac.account.Generation {
+		acc, ok := o.accounts.Get(ac.Account)
+		if !ok || acc.Generation != ac.Generation {
 			oauthError(w, 400, "invalid_grant", "This club account is disabled or its code changed")
 			return
 		}
-		o.mu.Lock()
+		o.lock()
 		out, err := o.issueLocked(acc, c.ID)
-		o.mu.Unlock()
+		o.unlock()
 		if err != nil {
 			serverError(w, err)
 			return
@@ -476,10 +549,10 @@ func (h *Handler) token(w http.ResponseWriter, r *http.Request) {
 		writeJSONResponse(w, 200, out)
 	case "refresh_token":
 		key := HashSecret(r.PostForm.Get("refresh_token"))
-		o.mu.Lock()
+		o.lock()
 		t, found := o.st.Tokens[key]
 		if !found || !t.Refresh || t.Client != c.ID || t.Expires < o.now().Unix() {
-			o.mu.Unlock()
+			o.unlock()
 			oauthError(w, 400, "invalid_grant", "The refresh token is wrong or expired. Connect again.")
 			return
 		}
@@ -487,12 +560,12 @@ func (h *Handler) token(w http.ResponseWriter, r *http.Request) {
 		acc, ok := o.accounts.Get(t.Account)
 		if !ok || acc.Generation != t.Generation {
 			o.saveLocked()
-			o.mu.Unlock()
+			o.unlock()
 			oauthError(w, 400, "invalid_grant", "This club account is disabled or its code changed. Connect again.")
 			return
 		}
 		out, err := o.issueLocked(acc, c.ID)
-		o.mu.Unlock()
+		o.unlock()
 		if err != nil {
 			serverError(w, err)
 			return
@@ -522,46 +595,4 @@ func methodNotAllowed(w http.ResponseWriter, allow string) {
 
 func serverError(w http.ResponseWriter, err error) {
 	http.Error(w, "Server error", http.StatusInternalServerError)
-}
-
-// limiter counts failed access codes per client IP.
-type limiter struct {
-	mu     sync.Mutex
-	max    int
-	window time.Duration
-	fails  map[string][]time.Time
-}
-
-func newLimiter(max int, window time.Duration) *limiter {
-	return &limiter{max: max, window: window, fails: map[string][]time.Time{}}
-}
-
-func (l *limiter) recent(ip string, now time.Time) []time.Time {
-	kept := l.fails[ip][:0]
-	for _, t := range l.fails[ip] {
-		if now.Sub(t) < l.window {
-			kept = append(kept, t)
-		}
-	}
-	if len(kept) == 0 {
-		delete(l.fails, ip)
-		return nil
-	}
-	l.fails[ip] = kept
-	return kept
-}
-
-func (l *limiter) allow(ip string) bool {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return len(l.recent(ip, time.Now())) < l.max
-}
-
-func (l *limiter) fail(ip string) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if len(l.fails) > 100000 { // don't grow without bound under attack
-		l.fails = map[string][]time.Time{}
-	}
-	l.fails[ip] = append(l.recent(ip, time.Now()), time.Now())
 }

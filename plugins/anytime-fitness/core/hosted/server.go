@@ -8,6 +8,8 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 
@@ -164,6 +166,16 @@ func (h *Handler) mcpEndpoint(w http.ResponseWriter, r *http.Request) {
 	lock := h.accountLock(acc.ID)
 	lock.Lock()
 	defer lock.Unlock()
+	if err := os.MkdirAll(filepath.Dir(clubs), 0o700); err != nil {
+		serverError(w, err)
+		return
+	}
+	release, err := lockFile(filepath.Join(filepath.Dir(clubs), ".lock")) // other processes (CGI)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	defer release()
 
 	trimmed := bytes.TrimSpace(body)
 	if len(trimmed) > 0 && trimmed[0] == '[' { // JSON-RPC batch (older protocol versions)

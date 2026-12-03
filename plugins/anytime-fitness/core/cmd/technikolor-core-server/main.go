@@ -23,6 +23,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/http/cgi"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -42,12 +43,16 @@ func env(k, def string) string {
 
 func main() {
 	args := os.Args[1:]
-	if len(args) == 0 {
+	if os.Getenv("GATEWAY_INTERFACE") != "" { // run by a web server as CGI (shared hosting)
+		args = []string{"cgi"}
+	} else if len(args) == 0 {
 		args = []string{"serve"}
 	}
 	dataDir := env("DATA_DIR", "/data")
 	var err error
 	switch args[0] {
+	case "cgi":
+		err = serveCGI(dataDir)
 	case "serve":
 		err = serve(dataDir)
 	case "account":
@@ -63,18 +68,18 @@ func main() {
 	}
 }
 
-func serve(dataDir string) error {
+func newHandler(dataDir string, logOut io.Writer) (*hosted.Handler, error) {
 	base := strings.TrimRight(env("PUBLIC_URL", ""), "/")
 	if base == "" {
-		return errors.New("set PUBLIC_URL to the server's public https address")
+		return nil, errors.New("set PUBLIC_URL to the server's public https address")
 	}
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
-		return err
+		return nil, err
 	}
 	accounts := hosted.OpenAccounts(dataDir)
 	oauth, err := hosted.OpenOAuth(dataDir, accounts)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	origins := []string{}
 	for _, o := range strings.Split(env("ALLOWED_ORIGINS", "https://claude.ai,https://claude.com"), ",") {
@@ -82,9 +87,54 @@ func serve(dataDir string) error {
 			origins = append(origins, o)
 		}
 	}
-	logger := log.New(os.Stdout, "", log.LstdFlags|log.LUTC)
-	h := &hosted.Handler{BaseURL: base, DataDir: dataDir, Accounts: accounts, OAuth: oauth, Log: logger,
-		TrustProxy: os.Getenv("TRUST_PROXY") == "1", AllowedOrigins: origins}
+	return &hosted.Handler{BaseURL: base, DataDir: dataDir, Accounts: accounts, OAuth: oauth,
+		Log: log.New(logOut, "", log.LstdFlags|log.LUTC), TrustProxy: os.Getenv("TRUST_PROXY") == "1", AllowedOrigins: origins}, nil
+}
+
+// serveCGI answers one request (Apache on shared hosting runs the program per request).
+// Settings come from the environment (SetEnv in .htaccess) or technikolor-core.env next to the program.
+func serveCGI(dataDir string) error {
+	loadEnvFile()
+	dataDir = env("DATA_DIR", dataDir)
+	logOut := io.Discard
+	if f, err := os.OpenFile(filepath.Join(dataDir, "server.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
+		defer f.Close()
+		logOut = f
+	}
+	h, err := newHandler(dataDir, logOut)
+	if err != nil {
+		return err
+	}
+	return cgi.Serve(h)
+}
+
+// loadEnvFile reads KEY=VALUE lines from technikolor-core.env beside the program, without overriding the environment.
+func loadEnvFile() {
+	exe, err := os.Executable()
+	if err != nil {
+		return
+	}
+	b, err := os.ReadFile(filepath.Join(filepath.Dir(exe), "technikolor-core.env"))
+	if err != nil {
+		return
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		line = strings.TrimSpace(line)
+		k, v, ok := strings.Cut(line, "=")
+		if !ok || strings.HasPrefix(line, "#") || os.Getenv(strings.TrimSpace(k)) != "" {
+			continue
+		}
+		os.Setenv(strings.TrimSpace(k), strings.Trim(strings.TrimSpace(v), `"`))
+	}
+}
+
+func serve(dataDir string) error {
+	h, err := newHandler(dataDir, os.Stdout)
+	if err != nil {
+		return err
+	}
+	logger := h.Log
+	base := h.BaseURL
 	addr := ":" + env("PORT", "8080")
 	logger.Printf("%s-server %s on %s for %s", af.ServerName, af.ServerVersion, addr, base)
 	srv := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second,
