@@ -1,7 +1,7 @@
 {
   "name": "anytime-fitness",
-  "version": "0.6.1",
-  "description": "Technikolor Media's AI marketing team for Anytime Fitness clubs, working inside the AF ecosystem: a Dashboard agent that keeps a shared campaign brief from corporate, Digital Stack for localized creatives, Club OS and the club inbox for members, and Meta Ads, Google Ads, YouTube, Google Business Profile and Social agents, all following the Anytime Fitness brand guide and behind owner approvals.",
+  "version": "0.6.2",
+  "description": "Technikolormedia.com x Anytime Fitness CANADA: Technikolor Media's AI marketing team for Anytime Fitness clubs, working inside the AF ecosystem: a Dashboard agent that keeps a shared campaign brief from corporate, Digital Stack for localized creatives, Club OS and the club inbox for members, and Meta Ads, Google Ads, YouTube, Google Business Profile and Social agents, all following the Anytime Fitness brand guide and behind owner approvals.",
   "author": {
     "name": "Technikolor Media",
     "url": "https://www.technikolormedia.com"
@@ -41,5 +41,6 @@
       "v2.app.digitalstack.io",
       "resourcecenter.sebrands.com"
     ]
-  }
+  },
+  "displayName": "Technikolormedia.com x Anytime Fitness CANADA"
 }

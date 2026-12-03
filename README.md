@@ -1,4 +1,4 @@
-# Technikolor Media — Claude plugins
+# Technikolormedia.com x Anytime Fitness CANADA
 
 Claude plugins from [Technikolor Media](https://www.technikolormedia.com) for Anytime Fitness franchisees in Canada.
 
@@ -56,6 +56,7 @@ Push with `git`, not GitHub's web upload. The web upload drops the executable bi
 
 ### Changes
 
+- **0.6.2**: Public name "Technikolormedia.com x Anytime Fitness CANADA", built with the written approval of Anytime Fitness Canada.
 - **0.6.1**: `/brand-setup` installs the brand pack from the club's private Google Drive folder (two small files; the PDF stays in Drive and agents view it there), plugin icon, license, and the sites the plugin works on declared for Claude's plugin directory.
 - **0.6.0**: The Anytime Fitness brand guide in every agent and in the core: a private, per-club brand pack (`brand_get`, `/brand-setup`, `af-brand` skill), brand checks in `check_copy` and `propose_action`, and Instagram caption/bio limits. New Social agent (AF Social) with a weekly feed plan, approval-gated publishing to Facebook, Instagram, Google Business Profile and YouTube, boosts, comment replies and profile optimization (`social.post`, `social.boost`, `social.comment_reply`, `profile.update`). The Dashboard agent now records the monthly social media calendar in the brief.
 - **0.5.0**: The AF ecosystem in every agent: a shared campaign brief (`brief_get`, `brief_update`) kept by the new Dashboard agent; an `af-ecosystem` skill; Digital Stack localizes and downloads creatives, and Club OS runs campaigns, payment reminders, automated responses and one-to-one email, each with the owner's yes; CASL checks on Club OS campaigns; `club_setup` merges accounts instead of replacing them.
@@ -64,4 +65,4 @@ Push with `git`, not GitHub's web upload. The web upload drops the executable bi
 - **0.2.0**: Meta dry run is look-only; budget-change steps (`plan_budget_steps`); `pace_check` against intended campaign budgets, the cap at Meta's max daily spend, and alert thresholds; one task-type list (`task_types`); screenshots kept in the club's evidence folder; warnings for unpublished edits; Essential enhancements and multi-advertiser defaults; copy follows the club's language.
 - **0.1.0**: First preview.
 
-Not affiliated with or endorsed by Anytime Fitness, LLC.
+Built by Technikolor Media with the written approval of Anytime Fitness Canada. Anytime Fitness and related marks belong to their owners.
