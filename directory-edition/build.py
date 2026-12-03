@@ -22,7 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "plugins" / "anytime-fitness"
 HERE = ROOT / "directory-edition"
 OUT = HERE / "anytime-fitness"
-VERSION = "0.7.0"  # the directory edition's own version (first release with the hosted core)
+VERSION = "0.7.1"  # the directory edition's own version (0.7.0: first release with the hosted core)
 
 PRIVACY_URL = "https://www.technikolormedia.com/privacy-policy/"
 
