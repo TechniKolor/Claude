@@ -1,6 +1,6 @@
 # Moving a club from the GitHub install to the directory listing
 
-Two editions of the same plugin, both named `anytime-fitness`:
+Two editions of the same plugin. The GitHub edition is named `anytime-fitness`; the directory edition is `technikolor-club-marketing` (shown as "Club Marketing for Anytime Fitness franchisees, by Technikolor Media"), because the directory refuses a plugin named after a brand alone or a name that reads as the brand's own.
 
 | | GitHub edition (0.6.x) | Directory edition (0.7.x) |
 |---|---|---|
@@ -10,16 +10,16 @@ Two editions of the same plugin, both named `anytime-fitness`:
 | Brand pack | `~/Documents/Technikolor-AF/brand/` | The club's account, installed by `/brand-setup` with `brand_install` |
 | Sign-in | None (local) | The club's access code, typed once on the Technikolor sign-in page |
 
-Agents, skills, commands and tool names are the same, so agent folders, CLAUDE.md files and habits carry over.
+Agents, skills, commands and core tool names are the same. Agents are addressed under the new plugin name (`technikolor-club-marketing:meta-ads` instead of `anytime-fitness:meta-ads`), so rerun `/agent-folders` after switching.
 
 ## Steps (about 15 minutes per club)
 
 1. **Technikolor:** create the club's account (`account add <id> "<club name>"`) and send the owner the access code privately.
 2. **Optional, Technikolor:** carry over the club's history. Ask the owner to zip `~/.technikolor-af/<club_id>/` (profile, brief, approvals, autopilot rules, log; not the `evidence` folder) and send it privately, then `account import`. Otherwise the owner just runs `/club-setup` again; the profile is a few questions.
 3. **Owner:** in Claude, remove the GitHub edition so the two cores don't run side by side: `/plugin uninstall anytime-fitness@technikolor-media`. Nothing on their computer is deleted.
-4. **Owner:** install Technikolormedia.com x Anytime Fitness CANADA from the plugin directory, start a new session, and connect `technikolor-core` when asked (type `/mcp` if it doesn't ask). The Technikolor sign-in page opens: type the access code, then Connect.
+4. **Owner:** install Club Marketing for Anytime Fitness franchisees, by Technikolor Media from the plugin directory, start a new session, and connect `technikolor-core` when asked (type `/mcp` if it doesn't ask). The Technikolor sign-in page opens: type the access code, then Connect.
 5. **Owner:** run `/brand-setup <Drive link>` (same private Drive folder as before). Then `/club-setup` if step 2 was skipped.
-6. **Check:** `/mcp` shows `plugin:anytime-fitness:technikolor-core` connected; `club_list` shows the club; `/club-briefing` runs.
+6. **Check:** `/mcp` shows `plugin:technikolor-club-marketing:technikolor-core` connected; `club_list` shows the club; `/club-briefing` runs.
 7. **Technikolor:** after a week on the hosted core, the owner may delete `~/.technikolor-af/` and `~/Documents/Technikolor-AF/brand/` from their computer. Keep `~/Documents/Technikolor-AF/<club-id>/` (reports, site notes, creatives, evidence screenshots).
 
 ## Rolling back

@@ -40,7 +40,7 @@ The club's name and location, address, phone, hours, staff names and photos (onl
 Logos, colours, fonts, layouts, the tagline "That's Real AF", legal lines, and corporate offer terms (price, dates, conditions). Never make your own versions of franchise creatives outside Digital Stack (or Brand Marketing Centre templates). If the club wants something the brand doesn't offer, tell the owner to ask corporate through the dashboard.
 
 ## Working together
-- **Reading help from another agent:** use the Agent tool with that agent (e.g. `anytime-fitness:digital-stack` to ask "which localized 4:5 creatives exist for the current campaign?"). Sub-agents can't ask the owner for a yes, so hand them only read-only work.
+- **Reading help from another agent:** use the Agent tool with that agent (e.g. `technikolor-club-marketing:digital-stack` to ask "which localized 4:5 creatives exist for the current campaign?"). Sub-agents can't ask the owner for a yes, so hand them only read-only work.
 - **A change in another system:** tell the owner which agent folder to open (e.g. "Open AF Dashboard to update the website banner").
 - When your work changes something another agent relies on (a new landing page, new creatives), update the brief so they see it.
 

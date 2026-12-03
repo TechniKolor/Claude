@@ -1,6 +1,6 @@
-# Technikolormedia.com x Anytime Fitness CANADA
+# Club Marketing for Anytime Fitness franchisees, by Technikolor Media
 
-Technikolor Media's AI marketing team for Anytime Fitness clubs in Canada, built with the written approval of Anytime Fitness Canada.
+Technikolor Media's AI marketing team for Anytime Fitness franchise clubs in Canada. Technikolor Media is an independent marketing agency; this plugin is not made by Anytime Fitness.
 
 Eight agents, one per system in the Anytime Fitness ecosystem, localize what corporate runs for the club, on brand and behind the owner's approvals:
 

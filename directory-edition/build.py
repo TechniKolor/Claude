@@ -22,7 +22,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "plugins" / "anytime-fitness"
 HERE = ROOT / "directory-edition"
 OUT = HERE / "anytime-fitness"
-VERSION = "0.7.1"  # the directory edition's own version (0.7.0: first release with the hosted core)
+VERSION = "0.7.2"  # the directory edition's own version (0.7.0: first release with the hosted core)
+
+# The directory refuses a plugin named after a brand alone, and a display name that reads as the
+# brand's own or as endorsed by it. The directory edition gets its own name; the GitHub edition keeps
+# "anytime-fitness". Agents and skills are addressed as <plugin name>:<agent>, so those references
+# are rewritten too.
+SRC_NAME = "anytime-fitness"
+NAME = "technikolor-club-marketing"
+DISPLAY_NAME = "Club Marketing for Anytime Fitness franchisees, by Technikolor Media"
+DESCRIPTION = ("Technikolor Media's AI marketing team for Anytime Fitness franchise clubs in Canada. "
+               "Eight agents work in the club owner's own accounts: a Dashboard agent that keeps a shared campaign brief, "
+               "Digital Stack for localized creatives, Club OS and the club inbox for leads and members, and Meta Ads, "
+               "Google Ads, YouTube, Google Business Profile and Social agents, all following the brand guide and "
+               "behind owner approvals. Made by Technikolor Media, an independent agency; not made by Anytime Fitness.")
 
 PRIVACY_URL = "https://www.technikolormedia.com/privacy-policy/"
 
@@ -34,6 +47,10 @@ EDITS = {
     "skills/approvals/SKILL.md": [
         ("`evidence_files` (screenshot paths). The server copies them into the club's evidence folder.",
          "`evidence_files` (screenshot paths). Save screenshots in `~/Documents/Technikolor-AF/<club-id>/evidence/` first: the hosted core records where they are, and the files stay on the owner's computer."),
+    ],
+    "LICENSE": [
+        ("Built with the written approval of Anytime Fitness Canada. Anytime Fitness\nand related marks belong to their owners.",
+         "Made by Technikolor Media, an independent agency; not made by Anytime Fitness.\nAnytime Fitness and related marks belong to their owners."),
     ],
     "skills/af-ecosystem/SKILL.md": [
         ("| **Brand pack** (private, `~/Documents/Technikolor-AF/brand/`) |",
@@ -80,8 +97,17 @@ def main():
             text = text.replace(old, new)
         p.write_text(text)
 
+    # <plugin>:<agent> references follow the directory edition's name
+    for f in OUT.rglob("*.md"):
+        text = f.read_text()
+        if SRC_NAME + ":" in text:
+            f.write_text(text.replace(SRC_NAME + ":", NAME + ":"))
+
     manifest = json.loads((SRC / ".claude-plugin" / "plugin.json").read_text())
     manifest.pop("network", None)
+    manifest["name"] = NAME
+    manifest["displayName"] = DISPLAY_NAME
+    manifest["description"] = DESCRIPTION
     manifest["version"] = VERSION
     manifest["privacyPolicyUrl"] = PRIVACY_URL
     (OUT / ".claude-plugin" / "plugin.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")

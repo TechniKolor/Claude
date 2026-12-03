@@ -8,14 +8,14 @@ Set up the eight agent folders for club `$ARGUMENTS`. If no club is given, call 
 
    | Folder | Agent | What it does |
    |---|---|---|
-   | `AF Meta Ads` | `anytime-fitness:meta-ads` | Facebook and Instagram ads |
-   | `AF Google Ads` | `anytime-fitness:google-ads` | Google search, Performance Max and YouTube ads |
-   | `AF YouTube` | `anytime-fitness:youtube` | The club's YouTube channel |
-   | `AF Google Business Profile` | `anytime-fitness:google-business-profile` | Google listing and reviews (read-only for now) |
-   | `AF Club OS` | `anytime-fitness:club-os` | Leads, members, payment reminders, campaigns, one-to-one email |
-   | `AF Dashboard` | `anytime-fitness:dashboard` | What corporate is running, the campaign brief, website and landing pages, management email |
-   | `AF Digital Stack` | `anytime-fitness:digital-stack` | Localized franchise creatives for every channel |
-   | `AF Social` | `anytime-fitness:social` | Weekly feed plan and approved posts on Facebook, Instagram, Google and YouTube; profile optimization |
+   | `AF Meta Ads` | `technikolor-club-marketing:meta-ads` | Facebook and Instagram ads |
+   | `AF Google Ads` | `technikolor-club-marketing:google-ads` | Google search, Performance Max and YouTube ads |
+   | `AF YouTube` | `technikolor-club-marketing:youtube` | The club's YouTube channel |
+   | `AF Google Business Profile` | `technikolor-club-marketing:google-business-profile` | Google listing and reviews (read-only for now) |
+   | `AF Club OS` | `technikolor-club-marketing:club-os` | Leads, members, payment reminders, campaigns, one-to-one email |
+   | `AF Dashboard` | `technikolor-club-marketing:dashboard` | What corporate is running, the campaign brief, website and landing pages, management email |
+   | `AF Digital Stack` | `technikolor-club-marketing:digital-stack` | Localized franchise creatives for every channel |
+   | `AF Social` | `technikolor-club-marketing:social` | Weekly feed plan and approved posts on Facebook, Instagram, Google and YouTube; profile optimization |
 
 2. **Make each folder run as its agent.** In each folder, write `.claude/settings.json` with `"agent"` set to that folder's agent. If the file already exists, change only the `agent` key and keep everything else.
 
@@ -23,7 +23,7 @@ Set up the eight agent folders for club `$ARGUMENTS`. If no club is given, call 
    ```
    # AF <Agent name>
    This folder is the <Agent name> agent for <club name>, from Technikolor Media.
-   Every session here runs as `anytime-fitness:<agent>` (set in .claude/settings.json).
+   Every session here runs as `technikolor-club-marketing:<agent>` (set in .claude/settings.json).
    Default club: `<club-id>`. If the owner names another club, use that one.
    Reports and site notes go in ~/Documents/Technikolor-AF/<club-id>/.
    ```
