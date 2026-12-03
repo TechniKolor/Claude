@@ -18,6 +18,7 @@
 package main
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -27,6 +28,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -95,6 +97,16 @@ func newHandler(dataDir string, logOut io.Writer) (*hosted.Handler, error) {
 // Settings come from the environment (SetEnv in .htaccess) or technikolor-core.env next to the program.
 func serveCGI(dataDir string) error {
 	loadEnvFile()
+	// Apache passes the Authorization header only through a rewrite rule, and after an
+	// internal rewrite the variable gets a REDIRECT_ prefix.
+	if os.Getenv("HTTP_AUTHORIZATION") == "" {
+		for _, k := range []string{"REDIRECT_HTTP_AUTHORIZATION", "REDIRECT_REDIRECT_HTTP_AUTHORIZATION"} {
+			if v := os.Getenv(k); v != "" {
+				os.Setenv("HTTP_AUTHORIZATION", v)
+				break
+			}
+		}
+	}
 	dataDir = env("DATA_DIR", dataDir)
 	logOut := io.Discard
 	if f, err := os.OpenFile(filepath.Join(dataDir, "server.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
@@ -105,7 +117,48 @@ func serveCGI(dataDir string) error {
 	if err != nil {
 		return err
 	}
-	return cgi.Serve(h)
+	return cgi.Serve(buffered{h})
+}
+
+// buffered reads the whole request body before handling it (a CGI program that exits
+// without reading it can make Apache cut the reply short) and sends the reply with a
+// Content-Length instead of chunked encoding.
+type buffered struct{ h http.Handler }
+
+func (b buffered) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(io.LimitReader(r.Body, 8<<20))
+	if err != nil {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+	io.Copy(io.Discard, r.Body)
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	rec := &recorder{header: http.Header{}, status: 200}
+	b.h.ServeHTTP(rec, r)
+	for k, v := range rec.header {
+		w.Header()[k] = v
+	}
+	w.Header().Set("Content-Length", strconv.Itoa(rec.buf.Len()))
+	w.WriteHeader(rec.status)
+	w.Write(rec.buf.Bytes())
+}
+
+type recorder struct {
+	header http.Header
+	status int
+	wrote  bool
+	buf    bytes.Buffer
+}
+
+func (r *recorder) Header() http.Header { return r.header }
+func (r *recorder) WriteHeader(code int) {
+	if !r.wrote {
+		r.status, r.wrote = code, true
+	}
+}
+func (r *recorder) Write(b []byte) (int, error) {
+	r.wrote = true
+	return r.buf.Write(b)
 }
 
 // loadEnvFile reads KEY=VALUE lines from technikolor-core.env beside the program, without overriding the environment.

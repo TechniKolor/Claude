@@ -1,0 +1,17 @@
+# Technikolor core (remote MCP server) on cPanel: every request goes to core.cgi.
+Options +ExecCGI -Indexes
+AddHandler cgi-script .cgi
+DirectoryIndex disabled
+RewriteEngine On
+# HTTPS only (certificate checks still reach /.well-known/acme-challenge over HTTP)
+RewriteCond %{HTTPS} off
+RewriteCond %{REQUEST_URI} !^/\.well-known/(acme-challenge|pki-validation|cpanel-dcv)/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L]
+# Apache only passes the Authorization header to CGI through a rewrite rule
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteCond %{REQUEST_URI} !^/core\.cgi$
+RewriteCond %{REQUEST_URI} !^/\.well-known/(acme-challenge|pki-validation|cpanel-dcv)/
+RewriteRule ^ /core.cgi [L]
+<Files "technikolor-core.env">
+  Require all denied
+</Files>

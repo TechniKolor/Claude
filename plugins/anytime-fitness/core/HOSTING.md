@@ -20,11 +20,37 @@ DATA_DIR=/tmp/tkdata /tmp/tkcore account add af-test "AF Test Club"     # prints
 DATA_DIR=/tmp/tkdata PUBLIC_URL=http://localhost:8787 PORT=8787 /tmp/tkcore serve
 ```
 
-## Hosting options (approximate monthly cost, USD)
+## Where it runs: GoDaddy cPanel (live)
+
+`https://mcp.technikolormedia.com` is a subdomain on Technikolor Media's GoDaddy cPanel hosting (server in Phoenix, US). Shared hosting can't keep a program running, so Apache runs `core.cgi` once per request (CGI). The core supports that: OAuth state lives in `oauth.json` under a file lock and each account's tool calls take a file lock, so concurrent requests are safe. In CGI mode the program reads the whole request and sends the reply with a Content-Length (otherwise Apache can cut replies short).
+
+| Path on the server | What |
+|---|---|
+| `~/mcp-core/` | document root of the subdomain: `core.cgi`, `.htaccess` (from `deploy/godaddy/htaccess`), `technikolor-core.env` (blocked from the web) |
+| `~/technikolor-core-data/` | accounts, OAuth state and club data, outside the web root, mode 700 |
+
+DNS: an A record `mcp` → 107.180.28.183 in GoDaddy DNS. HTTPS: cPanel AutoSSL (Let's Encrypt), renewed automatically.
+
+Access: SFTP with the deploy key `~/.ssh/technikolor_godaddy` (authorized in cPanel → SSH Access → Manage SSH Keys as `technikolor_godaddy`). The account has no shell, so club accounts are managed by downloading `accounts.json`, changing it here and uploading it back:
+
+```sh
+cd plugins/anytime-fitness/core
+deploy/godaddy/deploy.sh                                         # build, test, upload, health check
+deploy/godaddy/account.sh add af-the-grand "AF The Grand (Surrey BC)"   # prints the access code once
+deploy/godaddy/account.sh list
+deploy/godaddy/account.sh rotate af-the-grand                    # new code; signs out every connection
+deploy/godaddy/account.sh disable af-the-grand
+```
+
+To import a club from a GitHub install, run `account import` against a local copy of the data folder (download `technikolor-core-data/` with SFTP, import, upload the account's folder back).
+
+Notes: the cPanel account is close to its 250,000-file limit; the core adds fewer than ten files plus a few per club. The core shares the server with the WordPress sites on that account.
+
+## Other hosting options (approximate monthly cost, USD)
 
 | Option | Cost | Notes |
 |---|---|---|
-| **Fly.io, Toronto (recommended)** | about $2–5 | One small machine (shared-cpu-1x, 256 MB) plus a 1 GB encrypted volume ($0.15) with daily snapshots. Data stays in Canada. `fly.toml` and `Dockerfile` are here. Card on file needed. |
+| Fly.io, Toronto | about $2–5 | One small machine (shared-cpu-1x, 256 MB) plus a 1 GB encrypted volume ($0.15) with daily snapshots. Data stays in Canada. `fly.toml` and `Dockerfile` are here. Card on file needed. |
 | DigitalOcean droplet, Toronto | $6 + backups $1.20 | Plain Linux VM; you run Caddy for HTTPS and keep the OS patched. |
 | Google Cloud Run, Montréal | about $0–2 | Free tier covers the traffic, but the disk is temporary: club data would need a Cloud Storage volume, which handles the core's file writes less safely. Needs max-instances=1. |
 | Render / Railway | $7–10 incl. disk | Simple, but no Canadian region. |

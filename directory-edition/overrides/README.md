@@ -33,6 +33,6 @@ Each club account is sealed off: one club's profiles, approvals, logs and brand 
 
 Privacy policy: https://www.technikolormedia.com/privacy-policy/
 
-The core stores the club's profile, campaign brief, approvals and action log, and the club's brand rules, in Canada. It doesn't store passwords, member records or screenshots: screenshots stay on the owner's computer, and the core records only where they are.
+The core stores the club's profile, campaign brief, approvals and action log, and the club's brand rules, on Technikolor Media's hosting in North America (encrypted in transit; each club's data in its own folder, readable only by the core). It doesn't store passwords, member records or screenshots: screenshots stay on the owner's computer, and the core records only where they are.
 
 Anytime Fitness and related marks belong to their owners. © Technikolor Media.
