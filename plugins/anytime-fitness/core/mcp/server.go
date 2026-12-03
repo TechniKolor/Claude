@@ -58,8 +58,8 @@ func (s *Server) Handle(line []byte) ([]byte, error) {
 	case "ping":
 		return respond(id, af.Obj{}, nil), nil
 	case "tools/list":
-		tools := make([]af.Obj, 0, len(af.Tools))
-		for _, t := range af.Tools {
+		tools := make([]af.Obj, 0, len(s.Engine.ToolList()))
+		for _, t := range s.Engine.ToolList() {
 			tools = append(tools, af.Obj{"name": t.Name, "description": t.Description, "inputSchema": t.InputSchema})
 		}
 		return respond(id, af.Obj{"tools": tools}, nil), nil

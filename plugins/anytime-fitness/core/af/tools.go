@@ -111,8 +111,10 @@ func (e *Engine) clubGet(a Obj) (any, error) {
 		prof["campaigns"] = Obj{}
 	}
 	prof["alerts"] = mergeAlerts(orObj(get(prof, "alerts", nil)))
-	if prof["evidence_dir"], err = e.evidenceDir(cid); err != nil {
-		return nil, err
+	if !e.Hosted {
+		if prof["evidence_dir"], err = e.evidenceDir(cid); err != nil {
+			return nil, err
+		}
 	}
 	prof["task_types"] = sortedTaskTypes()
 	return prof, nil
@@ -741,6 +743,10 @@ func (e *Engine) recordResult(a Obj) (any, error) {
 	kept := []string{}
 	files, _ := or(get(a, "evidence_files", nil), []any{}).([]any)
 	for _, fv := range files {
+		if e.Hosted { // the files are on the owner's computer: record where, never read server paths
+			kept = append(kept, str(fv))
+			continue
+		}
 		p := expandUser(str(fv))
 		if isFile(p) {
 			ed, err := e.evidenceDir(cid)

@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Builds the directory edition of the Anytime Fitness plugin from the GitHub edition.
+
+The GitHub edition (plugins/anytime-fitness) runs the Technikolor core on the owner's
+computer. Claude's plugin directory doesn't accept programs, scripts or the `network`
+field from unverified organizations, so the directory edition is the same skills,
+agents and commands, with an .mcp.json that points at the hosted core only.
+
+    python3 -I directory-edition/build.py [--url https://mcp.technikolormedia.com/mcp]
+
+Writes directory-edition/anytime-fitness/ (replacing it). Edit the GitHub edition
+and rebuild; never edit the output by hand. Hosted-only wording lives in
+directory-edition/overrides/ and in EDITS below.
+"""
+import argparse
+import json
+import pathlib
+import shutil
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = ROOT / "plugins" / "anytime-fitness"
+HERE = ROOT / "directory-edition"
+OUT = HERE / "anytime-fitness"
+VERSION = "0.7.0"  # the directory edition's own version (first release with the hosted core)
+
+PRIVACY_URL = "https://www.technikolormedia.com/privacy-policy/"
+
+# Only these come across: no core/, no programs or scripts.
+KEEP = ["agents", "commands", "skills", ".claude-plugin/icon.png", "LICENSE"]
+
+# Exact text replacements for things that differ when the core is hosted. Each must match.
+EDITS = {
+    "skills/approvals/SKILL.md": [
+        ("`evidence_files` (screenshot paths). The server copies them into the club's evidence folder.",
+         "`evidence_files` (screenshot paths). Save screenshots in `~/Documents/Technikolor-AF/<club-id>/evidence/` first: the hosted core records where they are, and the files stay on the owner's computer."),
+    ],
+    "skills/af-ecosystem/SKILL.md": [
+        ("| **Brand pack** (private, `~/Documents/Technikolor-AF/brand/`) |",
+         "| **Brand pack** (private, on the club's Technikolor core account) |"),
+    ],
+}
+
+SCRIPT_SUFFIXES = {".sh", ".py", ".js", ".mjs", ".cjs", ".ts", ".exe", ".bat", ".cmd", ".ps1", ".go", ".rb", ".pl"}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", default="https://mcp.technikolormedia.com/mcp", help="the hosted core's MCP endpoint")
+    args = ap.parse_args()
+    if not args.url.startswith("https://"):
+        sys.exit("--url must be https")
+
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir(parents=True)
+    for rel in KEEP:
+        src = SRC / rel
+        if src.is_dir():
+            shutil.copytree(src, OUT / rel)
+        elif src.exists():
+            (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, OUT / rel)
+    if not (OUT / "LICENSE").exists():
+        shutil.copy2(ROOT / "LICENSE", OUT / "LICENSE")
+
+    # overrides replace files of the same path
+    for f in (HERE / "overrides").rglob("*"):
+        if f.is_file():
+            dest = OUT / f.relative_to(HERE / "overrides")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dest)
+
+    for rel, pairs in EDITS.items():
+        p = OUT / rel
+        text = p.read_text()
+        for old, new in pairs:
+            if text.count(old) != 1:
+                sys.exit(f"{rel}: expected exactly one match for edit starting {old[:50]!r}")
+            text = text.replace(old, new)
+        p.write_text(text)
+
+    manifest = json.loads((SRC / ".claude-plugin" / "plugin.json").read_text())
+    manifest.pop("network", None)
+    manifest["version"] = VERSION
+    manifest["privacyPolicyUrl"] = PRIVACY_URL
+    (OUT / ".claude-plugin" / "plugin.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    mcp = {"mcpServers": {"technikolor-core": {"type": "http", "url": args.url}}}
+    (OUT / ".mcp.json").write_text(json.dumps(mcp, indent=2) + "\n")
+
+    bad = [str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file() and
+           (p.suffix.lower() in SCRIPT_SUFFIXES or p.stat().st_mode & 0o111 or p.read_bytes()[:2] == b"#!")]
+    if bad:
+        sys.exit("programs or scripts in the directory edition: " + ", ".join(bad))
+    print(f"Built {OUT.relative_to(ROOT)} (version {manifest['version']}, core {args.url})")
+
+
+if __name__ == "__main__":
+    main()

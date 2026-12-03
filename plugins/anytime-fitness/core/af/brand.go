@@ -52,6 +52,9 @@ func (e *Engine) brandGet(a Obj) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if e.Hosted {
+		return e.hostedBrandGet(pack)
+	}
 	if pack == nil {
 		return Obj{"installed": false, "dir": e.BrandDir,
 			"built_in_checks": builtInBrandChecks,
@@ -185,4 +188,85 @@ func boostViolations(profile Obj, changes Obj) ([]string, error) {
 
 func isWordByte(b byte) bool {
 	return b == '_' || b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
+}
+
+// maxGuideBytes bounds brand-guide.md on the hosted core (the real one is a few dozen KB).
+const maxGuideBytes = 2 << 20
+
+// hostedBrandGet returns the pack with the guide's text, since server paths mean nothing to the owner's computer.
+func (e *Engine) hostedBrandGet(pack Obj) (any, error) {
+	if pack == nil {
+		return Obj{"installed": false, "built_in_checks": builtInBrandChecks,
+			"next": "The Anytime Fitness brand pack isn't installed for this club account yet. Ask the owner to run /brand-setup " +
+				"with the private Google Drive link Technikolor Media sent them. Until then, follow the built-in checks and don't create " +
+				"new visual designs; use Digital Stack creatives as they are."}, nil
+	}
+	out := Obj{"installed": true, "rules": pack, "built_in_checks": builtInBrandChecks}
+	if b, err := os.ReadFile(filepath.Join(e.BrandDir, brandGuideFile)); err == nil {
+		out["guide_markdown"] = string(b)
+	}
+	if b, err := os.ReadFile(filepath.Join(e.BrandDir, "installed.json")); err == nil {
+		var meta Obj
+		if json.Unmarshal(b, &meta) == nil {
+			out["installed_at"], out["source"] = meta["at"], meta["source"]
+		}
+	}
+	out["pdf"] = "The full brand guide PDF stays in the club's private Google Drive folder (accounts.brand_drive in club_get)."
+	return out, nil
+}
+
+// brandInstall (hosted only) writes the pack's two small files into this account's brand folder, keeping the old ones.
+func (e *Engine) brandInstall(a Obj) (any, error) {
+	if !e.Hosted || e.BrandDir == "" {
+		return nil, errors.New("brand_install is only on the hosted core; on this computer run /brand-setup")
+	}
+	rules, ok := a["rules"].(map[string]any)
+	if !ok {
+		return nil, errors.New("rules must be the parsed JSON object from brand-rules.json")
+	}
+	if v := pyStr(rules["version"]); v == "" || v == "None" {
+		return nil, errors.New("brand-rules.json has no version; check you have the file Technikolor Media sent")
+	}
+	guide, _ := a["guide_markdown"].(string)
+	if strings.TrimSpace(guide) == "" {
+		return nil, errors.New("guide_markdown is empty; pass the full text of brand-guide.md")
+	}
+	if len(guide) > maxGuideBytes {
+		return nil, errors.New("brand-guide.md is larger than 2 MB; check you have the right file")
+	}
+	rulesJSON, err := MarshalIndent(rules)
+	if err != nil {
+		return nil, err
+	}
+	if len(rulesJSON) > maxGuideBytes {
+		return nil, errors.New("brand-rules.json is larger than 2 MB; check you have the right file")
+	}
+	if err := os.MkdirAll(e.BrandDir, 0o700); err != nil {
+		return nil, err
+	}
+	backup := ""
+	if isFile(filepath.Join(e.BrandDir, brandRulesFile)) {
+		backup = filepath.Join(e.BrandDir, "previous-"+e.Now().UTC().Format("2006-01-02T150405"))
+		if err := os.MkdirAll(backup, 0o700); err != nil {
+			return nil, err
+		}
+		for _, f := range []string{brandRulesFile, brandGuideFile, "installed.json"} {
+			if isFile(filepath.Join(e.BrandDir, f)) {
+				if err := os.Rename(filepath.Join(e.BrandDir, f), filepath.Join(backup, f)); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	meta, _ := MarshalIndent(Obj{"at": e.now(), "source": get(a, "source", ""), "version": rules["version"]})
+	for name, b := range map[string][]byte{brandRulesFile: rulesJSON, brandGuideFile: []byte(guide), "installed.json": meta} {
+		p := filepath.Join(e.BrandDir, name)
+		if err := os.WriteFile(p+".tmp", b, 0o600); err != nil {
+			return nil, err
+		}
+		if err := os.Rename(p+".tmp", p); err != nil {
+			return nil, err
+		}
+	}
+	return Obj{"installed": true, "version": rules["version"], "kept_previous": backup != ""}, nil
 }

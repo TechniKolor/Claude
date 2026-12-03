@@ -21,6 +21,17 @@ type Engine struct {
 	BrandDir string
 	// Now is the clock (UTC). Tests may replace it.
 	Now func() time.Time
+	// Hosted is set by the hosted (remote) server: the engine then never reads
+	// files at paths the client sends (they are on the owner's computer, not
+	// the server), returns the brand guide's text instead of server paths, and
+	// offers brand_install.
+	Hosted bool
+}
+
+// NewHostedEngine is one club account's engine on the hosted server: its own
+// data and brand folders, which no other account's engine can reach.
+func NewHostedEngine(dataRoot, brandDir string) *Engine {
+	return &Engine{DataRoot: dataRoot, BrandDir: brandDir, Hosted: true, Now: func() time.Time { return time.Now().UTC() }}
 }
 
 // NewEngine uses $TECHNIKOLOR_AF_DATA or ~/.technikolor-af.

@@ -100,6 +100,22 @@ var Tools = []Tool{
 	{"weekly_report", "Build the weekly report (markdown) from the action log.", schema(with(Obj{"days": tNumber}), "club_id"), (*Engine).weeklyReport},
 }
 
+// HostedTools are offered only by the hosted server, after Tools.
+var HostedTools = []Tool{
+	{"brand_install", "Install or update the club account's private Anytime Fitness brand pack on the hosted core, from the two small files in the club's private Google Drive folder: brand-rules.json (pass its parsed JSON as rules) and brand-guide.md (pass its text as guide_markdown). The previous pack is kept as a backup.", schema(Obj{
+		"rules":          desc(tObject, "The parsed contents of brand-rules.json; must include version"),
+		"guide_markdown": desc(tString, "The full text of brand-guide.md"),
+		"source":         desc(tString, "Where it came from, e.g. the Drive folder link")}, "rules", "guide_markdown"), (*Engine).brandInstall},
+}
+
+// ToolList is every tool this engine offers, in tools/list order.
+func (e *Engine) ToolList() []Tool {
+	if !e.Hosted {
+		return Tools
+	}
+	return append(append([]Tool{}, Tools...), HostedTools...)
+}
+
 // ErrUnknownTool is returned by Call for a tool name that doesn't exist.
 type ErrUnknownTool string
 
@@ -107,7 +123,7 @@ func (e ErrUnknownTool) Error() string { return fmt.Sprintf("Unknown tool %s", s
 
 // Call runs one tool. Errors are meant for the model (shown as "Error: ...").
 func (e *Engine) Call(name string, args Obj) (out any, err error) {
-	for _, t := range Tools {
+	for _, t := range e.ToolList() {
 		if t.Name == name {
 			defer func() {
 				if r := recover(); r != nil {

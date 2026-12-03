@@ -46,11 +46,14 @@ The core is written in Go using only the standard library (`plugins/anytime-fitn
 - `af/`: the engine (club profiles, rules, approvals, autopilot, action log). It has no transport code, so a hosted server can reuse it.
 - `mcp/`: the MCP JSON-RPC handler and stdio loop.
 - `cmd/technikolor-core/`: the program the plugin runs.
+- `hosted/` and `cmd/technikolor-core-server/`: the hosted core, a remote MCP server (streamable HTTP, OAuth, one sealed-off account per club) for the plugin directory edition. See `plugins/anytime-fitness/core/HOSTING.md`.
 - `bin/`: the built binaries that ship in the plugin. `.mcp.json` picks `bin/${OS:-darwin}/`. Windows sets `OS=Windows_NT`; macOS leaves `OS` unset.
 
 Build and test (needs [Go](https://go.dev/dl)): `plugins/anytime-fitness/core/build.sh` runs `go vet` and `go test`, then rebuilds every binary in `bin/`. Commit the rebuilt binaries with the code change.
 
 Smoke test the shipped binary over stdio: `python3 -I plugins/anytime-fitness/core/test_server.py` (optional; you can also pass another server command).
+
+Directory edition: Claude's plugin directory doesn't take programs or scripts from unverified organizations, so `directory-edition/build.py` builds `directory-edition/anytime-fitness/` from this plugin with only the agents, skills and commands, and an `.mcp.json` that points at the hosted core. Edit the plugin here and rebuild; check with `claude plugin validate directory-edition/anytime-fitness --profile directory --strict`. Moving clubs over: `directory-edition/MIGRATING.md`.
 
 Push with `git`, not GitHub's web upload. The web upload drops the executable bit on `bin/darwin/technikolor-core`, and macOS then won't start the core.
 
