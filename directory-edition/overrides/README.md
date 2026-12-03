@@ -35,4 +35,23 @@ Privacy policy: https://www.technikolormedia.com/privacy-policy/
 
 The core stores the club's profile, campaign brief, approvals and action log, and the club's brand rules, on Technikolor Media's hosting in North America (encrypted in transit; each club's data in its own folder, readable only by the core). It doesn't store passwords, member records or screenshots: screenshots stay on the owner's computer, and the core records only where they are.
 
+## Services the agents work with, and where data goes
+
+The plugin sends club data to one service of its own: the **Technikolor core** (`mcp.technikolormedia.com`, run by Technikolor Media), which keeps what's listed above. It keeps it while the club is a Technikolor client; on request, or when the club leaves, Technikolor Media deletes the club's account and its data.
+
+Everything else happens in the owner's own signed-in accounts, through Claude in Chrome, and only after the owner approves (or within autopilot limits the owner set). The agents read from and, when approved, make changes in:
+
+| Service | Used by | What the agents do there |
+|---|---|---|
+| Meta Ads Manager and Meta Business Suite (Facebook, Instagram) | Meta Ads, Social | Read ad results; change budgets, copy and campaigns; publish approved posts and replies |
+| Google Ads | Google Ads | Read results; change budgets, keywords, ads and campaigns |
+| YouTube Studio | YouTube, Social | Read channel stats; upload videos as Private; publish or schedule approved videos; reply to comments |
+| Google Business Profile | Google Business Profile, Social | Read reviews and listing stats; publish approved posts (replies are drafted for the owner) |
+| Google Drive | `/brand-setup` | Read the club's private brand pack folder |
+| Gmail or Outlook (the club's @anytimefitness.ca inbox) | Dashboard, Club OS, `/weekly-report` | Read management and member email; save drafts; send approved replies |
+| Club OS | Club OS | Read leads, tours and payments; send approved follow-ups and campaigns |
+| Anytime Fitness dashboard (`*.anytimefitness.com`), Digital Stack, SE Brands resource center | Dashboard, Digital Stack | Read corporate campaigns, resources and approved creatives; update the club website when approved |
+
+Member and lead details the agents see in Club OS or the inbox are used for the task at hand. At most a first name reaches the Technikolor core, in an approval request or the action log; phone numbers, emails, addresses, birthdays, payment and health details never do, and member lists are never exported. Each service's own privacy policy covers what it keeps.
+
 Anytime Fitness and related marks belong to their owners. © Technikolor Media.
