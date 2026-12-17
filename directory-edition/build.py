@@ -8,7 +8,7 @@ agents and commands, with an .mcp.json that points at the hosted core only.
 
     python3 -I directory-edition/build.py [--url https://mcp.technikolormedia.com/mcp]
 
-Writes directory-edition/anytime-fitness/ (replacing it). Edit the GitHub edition
+Writes directory-edition/technikolor/ (replacing it). Edit the GitHub edition
 and rebuild; never edit the output by hand. Hosted-only wording lives in
 directory-edition/overrides/ and in EDITS below.
 """
@@ -22,8 +22,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "plugins" / "anytime-fitness"
 HERE = ROOT / "directory-edition"
-OUT = HERE / "anytime-fitness"
-VERSION = "0.7.5"  # the directory edition's own version (0.7.0: first release with the hosted core)
+OUT = HERE / "technikolor"
+VERSION = "0.7.6"  # the directory edition's own version (0.7.0: first release with the hosted core)
 
 # The directory refuses a plugin named after a brand alone, and a display name that reads as the
 # brand's own or as endorsed by it. Both editions are named technikolor; the directory edition also

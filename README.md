@@ -56,7 +56,7 @@ Build and test (needs [Go](https://go.dev/dl)): `plugins/anytime-fitness/core/bu
 
 Smoke test the shipped binary over stdio: `python3 -I plugins/anytime-fitness/core/test_server.py` (optional; you can also pass another server command).
 
-Directory edition: Claude's plugin directory doesn't take programs or scripts from unverified organizations, so `directory-edition/build.py` builds `directory-edition/anytime-fitness/` from this plugin with only the agents, skills and commands, and an `.mcp.json` that points at the hosted core. Edit the plugin here and rebuild; check with `claude plugin validate directory-edition/anytime-fitness --profile directory --strict`. Moving clubs over: `directory-edition/MIGRATING.md`.
+Directory edition: Claude's plugin directory doesn't take programs or scripts from unverified organizations, so `directory-edition/build.py` builds `directory-edition/technikolor/` from this plugin with only the agents, skills and commands, and an `.mcp.json` that points at the hosted core. Edit the plugin here and rebuild; check with `claude plugin validate directory-edition/anytime-fitness --profile directory --strict`. Moving clubs over: `directory-edition/MIGRATING.md`.
 
 Push with `git`, not GitHub's web upload. The web upload drops the executable bit on `bin/darwin/technikolor-core`, and macOS then won't start the core.
 
