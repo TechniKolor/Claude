@@ -12,6 +12,7 @@ These systems are built and licensed by Anytime Fitness, and they are how a fran
 |---|---|---|
 | **AF dashboard** (sign-in through `authorize.anytimefitness.com`) | Corporate updates, the latest national or regional campaign, staff management, the club website (hours, staff photos, campaign banners), campaign landing pages for ads, resources and the SOM (how the brand works) | `dashboard` |
 | **Digital Stack** (`v2.app.digitalstack.io`) | Corporate brand images and campaign creatives, localized for the club and downloaded. **The only source of creatives** for social, YouTube and ads | `digital-stack` |
+| **ABC** (the owner's ABC portal, `accounts.abc`) | Where membership agreements and member payments are logged: current members, joins, cancellations, missed and declined payments. The source of truth for members and money. Read-only for every agent | `club-os` (Club OS & ABC), via `abc-portal` |
 | **Club OS** (`login.club-os.com`) | The CRM: leads and members, missed payments and accounts receivable, automated responses, email/SMS campaigns (personal training, promotions, payment reminders) | `club-os` |
 | **Club inbox** (the club's @anytimefitness.ca Outlook) | Speaks for the gym. Management email (corporate, staff, vendors) and one-to-one email with members and leads | `dashboard` (management), `club-os` (one-to-one) |
 | **Meta Business Suite** (Facebook page and Instagram, organic) | The club's social feed. Corporate already posts to the Facebook page 5 times a week through SOCi; the club adds local posts, Reels and Stories | `social` |
@@ -38,6 +39,9 @@ The club's name and location, address, phone, hours, staff names and photos (onl
 
 ## What never changes
 Logos, colours, fonts, layouts, the tagline "That's Real AF", legal lines, and corporate offer terms (price, dates, conditions). Never make your own versions of franchise creatives outside Digital Stack (or Brand Marketing Centre templates). If the club wants something the brand doesn't offer, tell the owner to ask corporate through the dashboard.
+
+## The club performance dashboard
+Every club has one private dashboard page in the owner's Claude (`/club-dashboard`; its link is `accounts.dashboard_url` in `club_get`, and the `AF Club Performance` folder opens it). Your numbers feed one of its sections (see the `club-dashboard` skill). When you report results to the owner, end with the dashboard link if there is one, and suggest `/club-dashboard` to refresh it after a change that moves its numbers. Never put member names in it.
 
 ## Working together
 - **Reading help from another agent:** use the Agent tool with that agent (e.g. `technikolor:digital-stack` to ask "which localized 4:5 creatives exist for the current campaign?"). Sub-agents can't ask the owner for a yes, so hand them only read-only work.

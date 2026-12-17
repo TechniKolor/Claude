@@ -21,7 +21,7 @@ Eight agents, one per system in the Anytime Fitness ecosystem. Corporate sets th
 ![Club performance dashboard](plugins/anytime-fitness/dashboard/dashboard-preview.png)
 
 - **Club performance dashboard**: appears in the owner's Claude right after `/club-setup` (sample numbers until the first refresh). `/club-dashboard` builds a private page in the owner's Claude (styled like the Technikolor client portal and the AF brand guide) with new members from ads, the ad-to-member funnel, ads vs cap, missed payments (counts only), leads and tours, social, corporate and approvals, refreshed by the agents every morning.
-- **Commands**: `/club-setup`, `/brand-setup`, `/agent-folders`, `/club-dashboard`, `/club-briefing`, `/weekly-report`.
+- **Commands**: `/club-setup`, `/brand-setup`, `/agent-folders`, `/club-dashboard`, `/club-briefing`, `/weekly-report`, `/monthly-review`.
 
 `/agent-folders` gives each agent its own project folder in `~/Documents/Technikolor-AF/Agents/` (AF Dashboard, AF Digital Stack, AF Club OS, AF Meta Ads, AF Google Ads, AF YouTube, AF Google Business Profile, AF Social). Every session opened in a folder runs as that agent, so the eight show up by name on the left side of Claude.
 
@@ -61,6 +61,10 @@ Directory edition: Claude's plugin directory doesn't take programs or scripts fr
 Push with `git`, not GitHub's web upload. The web upload drops the executable bit on `bin/darwin/technikolor-core`, and macOS then won't start the core.
 
 ### Changes
+
+- **0.9.0**: Version numbers line up: the GitHub edition moves to 0.9.0, ahead of the directory edition's 0.8.0, and both editions share one number from here on. The hub starts the eight agents when the owner says "set up my agents" in it (the app only allows that on the owner's own message); `/agent-folders` now pins the hub and tells the owner to do that.
+- **0.6.8**: One pinned entry: `/agent-folders` starts **Anytime Fitness MCP · Club Performance** (new `club-performance` agent, opens on the dashboard) and nests the eight agents under it as a dropdown. Club OS becomes **Club OS & ABC**: ABC (new `abc-portal` skill) is the read-only record of members and missed payments, Club OS does the follow-ups, and the dashboard's members and billing come from ABC. New `/monthly-review` for monthly check-ins (multi-club summary). `/club-setup` asks for the ABC portal and club number and handles multi-club owners.
+- **0.6.7**: The dashboard is visible from day one: `/agent-folders` adds an **AF Club Performance** folder on the left that opens the club's dashboard, every agent ends its reports with the dashboard link, and `/club-briefing` starts with it.
 
 - **0.6.5**: The dashboard appears right after `/club-setup` (`/club-dashboard <club> preview`, sample numbers clearly marked until the first refresh); dashboard picture on the listing; the monthly goal is stored as `accounts.goal_new_members_from_ads`.
 - **0.6.4**: Club performance dashboard (`/club-dashboard`, `club-dashboard` skill, `dashboard/` page): the agents read their numbers read-only into `data.json`, the page is created privately in the owner's Claude and refreshed by replacing only `data.json`, with an optional 7:00 a.m. daily refresh. Sections an agent couldn't read show "Not read yet".
