@@ -24,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "plugins" / "anytime-fitness"
 HERE = ROOT / "directory-edition"
 OUT = HERE / "technikolor"
-VERSION = "0.8.0"  # the directory edition's own version (0.7.0: first release with the hosted core)
+VERSION = "0.9.0"  # the directory edition's own version (0.7.0: first release with the hosted core)
 
 # The directory refuses a plugin named after a brand alone, and a display name that reads as the
 # brand's own or as endorsed by it. Both editions are named technikolor; the directory edition also

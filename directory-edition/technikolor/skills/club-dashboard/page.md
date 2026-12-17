@@ -488,10 +488,10 @@ exactly as it is and without the fence lines, to `index.html` next to the club's
       "status_label": "Done"
     },
     {
-      "name": "AF Club OS",
+      "name": "AF Club OS & ABC",
       "initials": "CO",
       "color": "#0E9EA6",
-      "does": "Leads, tours and missed payments; drafts reminders for your OK.",
+      "does": "ABC members and missed payments; Club OS follow-ups and reminders for your OK.",
       "last_run": "Today 7:06 a.m.",
       "status": "waiting",
       "status_label": "Needs your OK"

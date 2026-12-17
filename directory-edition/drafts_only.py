@@ -166,6 +166,17 @@ EDITS = {
         ("- Never publish, schedule, boost, reply, upload or change a profile without an approved action for exactly that item.",
          "- Never publish, schedule, boost, reply, upload or change a profile. Drafts and change sheets only; the owner does each of these."),
     ],
+    # ---------- club performance (hub) and ABC ----------
+    "agents/club-performance.md": [
+        ("what you do, and what needs the owner's yes.",
+         "what you do, and which drafts you prepare for the owner to publish or send."),
+        ("- You don't change anything in any account, and you don't propose changes. The other agents do that, with the owner's yes.",
+         "- You don't change anything in any account, and you don't propose changes. The other agents prepare drafts, with the owner's yes; the owner publishes or sends them."),
+    ],
+    "skills/abc-portal/SKILL.md": [
+        ("or a logged contact (`clubos.record_update`), each with the owner's yes through `propose_action`.",
+         "or a contact for the owner to log (`clubos.record_update`), each with the owner's yes through `propose_action`, prepared as a draft that the owner sends or logs."),
+    ],
     # ---------- commands ----------
     "commands/club-setup.md": [
         ("description: Set up (or update) your Anytime Fitness club profile — budgets, limits, approver, campaigns, alerts, pre-approvals.",
