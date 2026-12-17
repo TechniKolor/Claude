@@ -62,6 +62,8 @@ Push with `git`, not GitHub's web upload. The web upload drops the executable bi
 
 ### Changes
 
+- **0.6.7**: The dashboard is visible from day one: `/agent-folders` adds an **AF Club Performance** folder on the left that opens the club's dashboard, every agent ends its reports with the dashboard link, and `/club-briefing` starts with it.
+
 - **0.6.5**: The dashboard appears right after `/club-setup` (`/club-dashboard <club> preview`, sample numbers clearly marked until the first refresh); dashboard picture on the listing; the monthly goal is stored as `accounts.goal_new_members_from_ads`.
 - **0.6.4**: Club performance dashboard (`/club-dashboard`, `club-dashboard` skill, `dashboard/` page): the agents read their numbers read-only into `data.json`, the page is created privately in the owner's Claude and refreshed by replacing only `data.json`, with an optional 7:00 a.m. daily refresh. Sections an agent couldn't read show "Not read yet".
 - **0.6.3**: The Mac core ships as two smaller files (Apple silicon and Intel) with a tiny launcher that picks the right one, so every file is under the plugin directory's 5 MiB limit. Nothing changes for clubs.

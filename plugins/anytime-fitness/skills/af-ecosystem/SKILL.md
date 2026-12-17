@@ -39,6 +39,9 @@ The club's name and location, address, phone, hours, staff names and photos (onl
 ## What never changes
 Logos, colours, fonts, layouts, the tagline "That's Real AF", legal lines, and corporate offer terms (price, dates, conditions). Never make your own versions of franchise creatives outside Digital Stack (or Brand Marketing Centre templates). If the club wants something the brand doesn't offer, tell the owner to ask corporate through the dashboard.
 
+## The club performance dashboard
+Every club has one private dashboard page in the owner's Claude (`/club-dashboard`; its link is `accounts.dashboard_url` in `club_get`, and the `AF Club Performance` folder opens it). Your numbers feed one of its sections (see the `club-dashboard` skill). When you report results to the owner, end with the dashboard link if there is one, and suggest `/club-dashboard` to refresh it after a change that moves its numbers. Never put member names in it.
+
 ## Working together
 - **Reading help from another agent:** use the Agent tool with that agent (e.g. `technikolor:digital-stack` to ask "which localized 4:5 creatives exist for the current campaign?"). Sub-agents can't ask the owner for a yes, so hand them only read-only work.
 - **A change in another system:** tell the owner which agent folder to open (e.g. "Open AF Dashboard to update the website banner").
