@@ -15,6 +15,8 @@ Corporate sets the campaign and the brand. These agents localize it for your clu
 - **Google Business Profile** (read-only): reviews, rating, calls and listing health, with drafted review replies and posts for you to publish.
 - **Social**: a weekly feed plan built from AF Canada's monthly social media calendar and the campaign brief, with on-brand captions. Publishes each post you approve to Facebook, Instagram, Google Business Profile and YouTube Shorts.
 
+- **Club performance dashboard**: a private page in your Claude, styled like the Technikolor client portal, showing new members from ads against your goal, the ad-to-member funnel, ad spend against your cap, missed payments (counts only), leads and tours, social and Google reviews, the national campaign and approvals waiting. `/club-dashboard` builds it; it can refresh every morning.
+
 ## Built-in safeguards
 
 - **You approve everything.** Nothing goes live, spends money or messages anyone without your yes, unless you turn on autopilot for a specific kind of change within limits you set.
@@ -30,7 +32,8 @@ Corporate sets the campaign and the brand. These agents localize it for your clu
 2. Run `/club-setup` to set your club's budgets, limits, approver and accounts.
 3. Run `/brand-setup` with the private brand pack link Technikolor Media sends you.
 4. Run `/agent-folders` to give each agent its own project on the left side of Claude.
-5. Each morning, `/club-briefing` shows what the agents see and what needs your yes.
+5. Run `/club-dashboard` to build your club performance dashboard, and say yes to the 7:00 a.m. daily refresh.
+6. Each morning, `/club-briefing` shows what the agents see and what needs your yes.
 
 The core runs on macOS 13 or later (Apple silicon and Intel) and Windows 10 or later, with nothing else to install.
 
