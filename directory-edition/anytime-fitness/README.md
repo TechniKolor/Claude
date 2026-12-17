@@ -1,4 +1,4 @@
-# Club Marketing for Anytime Fitness franchisees, by Technikolor Media
+# Technikolor
 
 Technikolor Media's AI marketing team for Anytime Fitness franchise clubs in Canada. Technikolor Media is an independent marketing agency; this plugin is not made by Anytime Fitness.
 

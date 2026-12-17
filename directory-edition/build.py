@@ -23,15 +23,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "plugins" / "anytime-fitness"
 HERE = ROOT / "directory-edition"
 OUT = HERE / "anytime-fitness"
-VERSION = "0.7.3"  # the directory edition's own version (0.7.0: first release with the hosted core)
+VERSION = "0.7.4"  # the directory edition's own version (0.7.0: first release with the hosted core)
 
 # The directory refuses a plugin named after a brand alone, and a display name that reads as the
 # brand's own or as endorsed by it. The directory edition gets its own name; the GitHub edition keeps
 # "anytime-fitness". Agents and skills are addressed as <plugin name>:<agent>, so those references
 # are rewritten too.
 SRC_NAME = "anytime-fitness"
-NAME = "technikolor-club-marketing"
-DISPLAY_NAME = "Club Marketing for Anytime Fitness franchisees, by Technikolor Media"
+NAME = "technikolor"
+DISPLAY_NAME = "Technikolor"
 DESCRIPTION = ("Technikolor Media's AI marketing team for Anytime Fitness franchise clubs in Canada. "
                "Eight agents work in the club owner's own accounts: a Dashboard agent that keeps a shared campaign brief, "
                "Digital Stack for localized creatives, Club OS and the club inbox for leads and members, and Meta Ads, "
