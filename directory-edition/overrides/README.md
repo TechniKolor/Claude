@@ -2,15 +2,15 @@
 
 Technikolor Media's AI marketing team for Anytime Fitness franchise clubs in Canada. Technikolor Media is an independent marketing agency; this plugin is not made by Anytime Fitness.
 
-Eight agents, one per system in the Anytime Fitness ecosystem, localize what corporate runs for the club, on brand and behind the owner's approvals:
+Eight agents, one per system in the Anytime Fitness ecosystem, localize what corporate runs for the club, on brand. **They work in drafts only:** they read, check and prepare, and the owner reviews and publishes, sends or applies every change themselves. Nothing is posted, sent, scheduled, boosted or spent by the plugin.
 
-- **Dashboard**: what corporate is running, the shared campaign brief, the club website and landing pages, management email.
-- **Digital Stack**: the campaign's approved creatives, localized for the club.
-- **Club OS**: leads, tours, follow-ups, payment reminders and member campaigns (checked against Canada's anti-spam law), and one-to-one email from the club inbox.
-- **Meta Ads** and **Google Ads**: performance checks, budget changes, copy edits and new campaigns with Anytime Fitness defaults.
-- **YouTube**: channel checks, Private-first uploads, titles, descriptions, scheduling and comment replies.
+- **Dashboard**: what corporate is running, the shared campaign brief, change sheets for the club website and landing pages, and draft replies to management email.
+- **Digital Stack**: the campaign's approved creatives, localized for the club and downloaded for the other agents.
+- **Club OS**: lead, tour and payment checks; drafts of follow-ups, payment reminders and member campaigns (checked against Canada's anti-spam law) and of one-to-one replies in the club inbox.
+- **Meta Ads** and **Google Ads**: performance checks, and budget changes, copy edits and new campaigns with Anytime Fitness defaults prepared as unpublished drafts or change sheets.
+- **YouTube**: channel checks, upload packages (file, title, description, settings) and comment reply drafts.
 - **Google Business Profile** (read-only): reviews and listing health; drafts replies.
-- **Social**: a weekly feed plan from AF Canada's social calendar, on-brand captions, and approved posts to Facebook, Instagram, Google Business Profile and YouTube Shorts.
+- **Social**: a weekly feed plan from AF Canada's social calendar, on-brand captions, and each approved post saved as a draft in Meta Business Suite (or ready to paste for Google Business Profile and YouTube Shorts) for the owner to schedule.
 
 ![Club performance dashboard](dashboard/dashboard-preview.png)
 
@@ -22,7 +22,7 @@ Commands: `/club-setup`, `/brand-setup`, `/agent-folders`, `/club-briefing`, `/c
 
 The agents work in the owner's own signed-in Chrome through Claude in Chrome. The owner signs in to each service themselves; the agents never handle passwords or two-factor codes.
 
-Every change that goes live, spends money or messages anyone goes through the **Technikolor core**, a remote MCP server hosted by Technikolor Media at `https://mcp.technikolormedia.com/mcp`. It holds the club's profile, budget caps, daily change limits, banned wording, offer-disclaimer and brand rules, the approval queue, autopilot rules and an append-only action log. Nothing goes live without the owner's yes, unless the owner has turned on autopilot for that kind of change within set limits.
+Every draft of something that would go live, spend money or message anyone is checked by the **Technikolor core**, a remote MCP server hosted by Technikolor Media at `https://mcp.technikolormedia.com/mcp`. It holds the club's profile, budget caps, daily change limits, banned wording, offer-disclaimer and brand rules, the approval queue and an append-only log. After the owner's yes, the agent prepares the draft and says where it is; the owner publishes or sends it.
 
 ## Getting started
 
@@ -44,18 +44,18 @@ The core stores the club's profile, campaign brief, approvals and action log, an
 
 The plugin sends club data to one service of its own: the **Technikolor core** (`mcp.technikolormedia.com`, run by Technikolor Media), which keeps what's listed above. It keeps it while the club is a Technikolor client; on request, or when the club leaves, Technikolor Media deletes the club's account and its data.
 
-Everything else happens in the owner's own signed-in accounts, through Claude in Chrome, and only after the owner approves (or within autopilot limits the owner set). The agents read from and, when approved, make changes in:
+Everything else happens in the owner's own signed-in accounts, through Claude in Chrome. The agents read from these services and, after the owner approves, leave drafts there for the owner to publish or send:
 
 | Service | Used by | What the agents do there |
 |---|---|---|
-| Meta Ads Manager and Meta Business Suite (Facebook, Instagram) | Meta Ads, Social | Read ad results; change budgets, copy and campaigns; publish approved posts and replies |
-| Google Ads | Google Ads | Read results; change budgets, keywords, ads and campaigns |
-| YouTube Studio | YouTube, Social | Read channel stats; upload videos as Private; publish or schedule approved videos; reply to comments |
-| Google Business Profile | Google Business Profile, Social | Read reviews and listing stats; publish approved posts (replies are drafted for the owner) |
+| Meta Ads Manager and Meta Business Suite (Facebook, Instagram) | Meta Ads, Social | Read ad results; leave budget, copy and campaign edits unpublished; save post drafts |
+| Google Ads | Google Ads | Read results; write change sheets for budgets, keywords and ads; leave new campaigns as drafts |
+| YouTube Studio | YouTube, Social | Read channel stats and comments (uploads and replies are prepared for the owner) |
+| Google Business Profile | Google Business Profile, Social | Read reviews and listing stats (posts and replies are drafted for the owner) |
 | Google Drive | `/brand-setup` | Read the club's private brand pack folder |
-| Gmail or Outlook (the club's @anytimefitness.ca inbox) | Dashboard, Club OS, `/weekly-report` | Read management and member email; save drafts; send approved replies |
-| Club OS | Club OS | Read leads, tours and payments; send approved follow-ups and campaigns |
-| Anytime Fitness dashboard (`*.anytimefitness.com`), Digital Stack, SE Brands resource center | Dashboard, Digital Stack | Read corporate campaigns, resources and approved creatives; update the club website when approved |
+| Gmail or Outlook (the club's @anytimefitness.ca inbox) | Dashboard, Club OS, `/weekly-report` | Read management and member email; save draft replies |
+| Club OS | Club OS | Read leads, tours and payments; save campaign drafts where Club OS offers them |
+| Anytime Fitness dashboard (`*.anytimefitness.com`), Digital Stack, SE Brands resource center | Dashboard, Digital Stack | Read corporate campaigns, resources and approved creatives; localize and download creatives when approved |
 
 The dashboard's numbers (counts and totals only, never names) are saved in `~/Documents/Technikolor-AF/<club-id>/dashboard/` on the owner's computer and in a private page in the owner's own Claude account. They aren't sent to the Technikolor core, which keeps only the page's link.
 

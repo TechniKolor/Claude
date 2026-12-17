@@ -9,6 +9,7 @@ Two editions of the same plugin, both named `technikolor` (shown as "Technikolor
 | Club data | `~/.technikolor-af/<club_id>/` on the owner's computer | The club's account on the hosted core |
 | Brand pack | `~/Documents/Technikolor-AF/brand/` | The club's account, installed by `/brand-setup` with `brand_install` |
 | Sign-in | None (local) | The club's access code, typed once on the Technikolor sign-in page |
+| Changes | The agents carry out each approved change (and autopilot rules) | **Drafts only**: the agents prepare unpublished edits, saved drafts and change sheets; the owner publishes, sends and applies them. No autopilot. |
 
 Agents, skills, commands and core tool names are the same (agents are addressed as `technikolor:<agent>` in both), so agent folders, CLAUDE.md files and habits carry over. A club still on `anytime-fitness` 0.6.5 or earlier reruns `/agent-folders` after switching.
 

@@ -15,7 +15,7 @@ Set up the eight agent folders for club `$ARGUMENTS`. If no club is given, call 
    | `AF Club OS` | `technikolor:club-os` | Leads, members, payment reminders, campaigns, one-to-one email |
    | `AF Dashboard` | `technikolor:dashboard` | What corporate is running, the campaign brief, website and landing pages, management email |
    | `AF Digital Stack` | `technikolor:digital-stack` | Localized franchise creatives for every channel |
-   | `AF Social` | `technikolor:social` | Weekly feed plan and approved posts on Facebook, Instagram, Google and YouTube; profile optimization |
+   | `AF Social` | `technikolor:social` | Weekly feed plan and post drafts for Facebook, Instagram, Google and YouTube; profile audits |
 
 2. **Make each folder run as its agent.** In each folder, write `.claude/settings.json` with `"agent"` set to that folder's agent. If the file already exists, change only the `agent` key and keep everything else.
 

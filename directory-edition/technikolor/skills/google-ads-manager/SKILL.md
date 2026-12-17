@@ -1,6 +1,6 @@
 ---
 name: google-ads-manager
-description: How to work in Google Ads for an Anytime Fitness club through Claude in Chrome. Covers performance reads, search terms and negative keywords, budgets (Google's 2x daily / 30.4x monthly rule), responsive search ad limits, pausing, bid strategies, look-only dry runs, auto-applied recommendations, and building campaigns with AF defaults.
+description: How to work in Google Ads for an Anytime Fitness club through Claude in Chrome. Covers performance reads, search terms and negative keywords, budgets (Google's 2x daily / 30.4x monthly rule), responsive search ad limits, pausing, bid strategies, look-only dry runs, auto-applied recommendations, change sheets the owner applies, and drafting campaigns with AF defaults.
 ---
 
 # Working in Google Ads
@@ -43,17 +43,18 @@ If the account opens in Google's simplified "Smart campaign" view (no left menu 
 - `google.pause` for a campaign, ad group, ad or keyword. Say the item's current status and spend.
 - `google.bid_strategy` for any change of strategy or target CPA/ROAS. A strategy change restarts learning for about a week. Say so.
 
-## Making an approved change
-1. Open the item's own settings: click the campaign name → Settings, or the ad group / ad / keyword row's own edit pencil. Don't bulk-edit from a multi-select.
-2. Change only the approved field, then click **Save** in that panel.
-3. Screenshot the saved value and call `record_result` with `evidence_files`.
+## Preparing an approved change (change sheet)
+Google Ads has no draft for budget, keyword, pause, ad or bidding edits: Save applies them. So you never edit those fields.
+1. Open the item's own settings (campaign name → Settings, or the row's edit pencil) and read the current value. Don't type into it.
+2. Write the change sheet in `~/Documents/Technikolor-AF/<club-id>/google-ads/changes-<YYYY-MM-DD>.md`: the item (campaign, ad group, ad or keyword, with its ID), the click path, the field, current value → approved new value, and anything to know (shared budget, learning restart, ad review).
+3. Screenshot the current value and call `record_result` with outcome `done`, a `note` saying "Draft ready:" and `evidence_files`. Give the owner the sheet in chat; they make the change and click Save.
 
 ## Dry run (look only)
 Google Ads applies edits on Save, and some panels save as you type, so a dry run never edits:
 - Open the settings view, read the current value, and find the exact control and Save button that would be used.
 - Screenshot, then call `record_result` with outcome `dry_run`.
 
-## Building a campaign (AF defaults)
+## Drafting a campaign (AF defaults)
 - Type: Search, goal Leads, unless the owner asks for Performance Max or Video.
 - Networks: turn off Search partners and the Display Network for Search campaigns.
 - Locations: radius around the club (10–15 km), "Presence" only. Languages: English, plus French in Québec.
@@ -61,7 +62,7 @@ Google Ads applies edits on Save, and some panels save as you type, so a dry run
 - Bidding: Maximize conversions only when conversion tracking shows recent conversions. Otherwise ask the owner (Maximize clicks with a CPC limit is the usual fallback).
 - Final URL: the club's AF page with `?location_id=<af_location_id>` and the profile's language path (`/en-ca/` or `/fr-ca/`).
 - Keywords: gym, 24 hour gym, fitness centre, plus the club's city and neighbourhood, phrase match. Add the standard negatives (jobs, careers, franchise, salary, login).
-- Propose the whole build as one `google.new_campaign` with the budget, dates, locations, headlines, descriptions and keywords. Create it **paused** and enable it only after a second yes.
+- Propose the whole build as one `google.new_campaign` with the budget, dates, locations, headlines, descriptions and keywords. After the yes, build it in the campaign builder and leave it as a draft: stop before "Publish campaign" and exit (Google keeps it under Campaigns → Drafts). The owner reviews and publishes it.
 
 ## Stop and ask when
 - A login, password, 2FA or "confirm it's you" screen appears.

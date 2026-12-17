@@ -1,6 +1,6 @@
 ---
 name: youtube-studio
-description: How to work in YouTube Studio for an Anytime Fitness club through Claude in Chrome. Covers the channel check (analytics, content, comments, copyright claims), uploading as Private (made-for-kids and altered-content answers), titles and descriptions within limits, publishing and scheduling approved videos, comment replies, and look-only dry runs.
+description: How to work in YouTube Studio for an Anytime Fitness club through Claude in Chrome. Covers the channel check (analytics, content, comments, copyright claims), upload packages for the owner (made-for-kids and altered-content answers, titles and descriptions within limits, visibility), comment reply drafts, and look-only dry runs.
 ---
 
 # Working in YouTube Studio
@@ -17,28 +17,26 @@ Open `https://studio.youtube.com`. Check the channel name and avatar at the top 
 4. **Comments** (Community → Comments). Unanswered comments from the last 30 days, and anything in "Held for review". Draft replies in chat; don't post them.
 5. Report in the club's language: what grew, what dropped, videos with problems, comments waiting, and suggested next videos (franchise campaigns from Digital Stack that have video, club tours, class highlights).
 
-## Uploading (an approved `youtube.upload`)
-1. Create (top right) → Upload videos. The dialog has a "Select files" button with a file input. Attach the approved file to that input with `file_upload`; the native file picker isn't usable. **The upload and draft start the moment the file is attached.**
+## Upload packages (an approved `youtube.upload`)
+You never upload: attaching a file starts the upload. Write a package the owner follows in Create → Upload videos, saved as `~/Documents/Technikolor-AF/<club-id>/youtube/upload-<YYYY-MM-DD>-<slug>.md` next to the video file's path:
+1. **File**: the approved video's path.
 2. **Details**: title (100 characters max) and description (5000 max), both as approved and checked with `check_copy`. Add the club's address, hours and the AF landing page link (`?location_id=<af_location_id>`) to the description unless the owner said otherwise. Thumbnail and playlist if approved.
 3. **Audience**: "No, it's not made for kids". Leave age restriction off.
 4. **Altered content** ("Show more"): "Yes" only if the video has realistic AI-generated or altered people, places or events. Otherwise "No". Ask the owner if you don't know.
 5. **Video elements**: skip unless approved.
-6. **Checks**: wait for the copyright check. If it finds anything, stop and tell the owner; don't publish.
-7. **Visibility**: **Private**. Save. Record the video ID (from the link) with `record_result`.
+6. **Checks**: tell the owner to wait for YouTube's copyright check and not to publish if it finds anything.
+7. **Visibility**: **Private** first. Then the approved visibility or schedule (date and time in the club's time zone) for the owner to set after checking it.
 
-Shorts are uploaded the same way. A vertical video up to 3 minutes becomes a Short automatically.
+Call `record_result` with outcome `done`, a `note` saying "Draft ready:" and the package path. Shorts are the same: a vertical video up to 3 minutes becomes a Short automatically. When the owner says it's uploaded, check it in Content and report the video ID.
 
-## Publishing and scheduling (an approved `youtube.publish`)
-Content → the video → Visibility: Public, Unlisted, or Schedule with the approved date and time in the club's time zone. Save. Screenshot the visibility column.
+## New details (an approved `youtube.edit_details`)
+Write the video, the fields and current → new values for the owner to change in Content → Details and Save.
 
-## Editing details (an approved `youtube.edit_details`)
-Content → the video's Details. Change only the approved fields, Save, screenshot.
-
-## Comment replies (an approved `youtube.comment_reply`)
-Community → Comments → Reply under the comment, as the channel. Post exactly the approved text. Never like, heart, pin, hide or delete comments unless that was the approved action.
+## Comment reply drafts (an approved `youtube.comment_reply`)
+Give the owner the comment and the approved reply, ready to paste under Community → Comments → Reply. Never like, heart, pin, hide or delete comments.
 
 ## Dry run (look only)
-Attaching a file starts an upload and detail edits save on Save, so a dry run never touches anything:
+A dry run never touches anything:
 - Open the view, read the current values, and find the exact control that would change.
 - Screenshot, then call `record_result` with outcome `dry_run`.
 

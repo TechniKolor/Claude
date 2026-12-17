@@ -1,6 +1,6 @@
 ---
 name: meta-ads-manager
-description: How to work in Meta Ads Manager for an Anytime Fitness club through Claude in Chrome. Covers fast performance reads, budget changes (including budget sharing), creative settings (Advantage+, Essential enhancements, multi-advertiser), unpublished edits, look-only dry runs, and building campaigns with AF defaults.
+description: How to work in Meta Ads Manager for an Anytime Fitness club through Claude in Chrome. Covers fast performance reads, budget changes (including budget sharing), creative settings (Advantage+, Essential enhancements, multi-advertiser), preparing unpublished drafts for the owner to publish, look-only dry runs, and drafting campaigns with AF defaults.
 ---
 
 # Working in Meta Ads Manager
@@ -28,17 +28,17 @@ Ads Manager's table only renders the columns that are on screen, so `get_page_te
 - **The intended budget can differ from the name.** An ad set called "100$/jour" may have a live budget of $80. Trust the field, compare it to the profile's intended budget, and flag any gap.
 - **Big changes go in steps.** If a change exceeds the daily change limit, use `plan_budget_steps` and propose one step per day.
 
-## Making an approved change
+## Preparing an approved draft
 1. Open the **object's own edit view**: click the campaign, ad set or ad name, then Edit. Never edit inline in the table.
-2. Check for an **"Unpublished edits"** badge on that object. If there is one, its pending edits will publish together with yours. Use "Review edits" to see what's there, and stop and ask the owner before going further.
-3. Change only the approved field.
-4. Click the **Publish** button in that edit panel (bottom right). It publishes only this object. **Never** use the account-level "Review and publish (N)" button.
-5. Screenshot the result and call `record_result` with `evidence_files`.
+2. Check for an **"Unpublished edits"** badge on that object. If there is one, those edits would publish together with yours. Use "Review edits" to see what's there, and stop and ask the owner before going further.
+3. Change only the approved field. Ads Manager saves it as an unpublished draft ("All edits saved").
+4. **Don't click Publish**, and never "Review and publish (N)". Close the panel.
+5. Screenshot the draft and call `record_result` with outcome `done`, a `note` saying "Draft ready:" and `evidence_files`. Tell the owner: open the object, check the edit, and click Publish in its edit panel (bottom right) to make it live.
 
 ## Dry run (look only)
 Ads Manager auto-saves every edit as a draft ("All edits saved"), so a dry run never touches a field:
 - Open the edit view, read the current value, and find the exact control that would change.
-- Note the Publish button that would be used and any other unpublished edits on the object.
+- Note any other unpublished edits on the object.
 - Screenshot, then call `record_result` with outcome `dry_run`.
 
 ## Creative defaults (unless the owner says otherwise)
@@ -48,9 +48,10 @@ Ads Manager auto-saves every edit as a draft ("All edits saved"), so a dry run n
 - **Multi-advertiser ads**: off.
 - Advantage+ text generation and "optimize text per person": off.
 - Skip Meta's "duplicate this ad" AI offer.
-- Use task type `meta.creative_settings` for any of these changes on a live ad.
+- Use task type `meta.creative_settings` for a draft of any of these changes on a live ad.
 
-## Building a campaign (AF defaults)
+## Drafting a campaign (AF defaults)
+Build it in Ads Manager and leave it as a draft: never click Publish. The owner reviews and publishes it.
 - Objective: Leads (instant form) or Traffic → landing page views, sent to the club's AF landing page with `?location_id=<af_location_id>` and the profile's language path (`/fr-ca/` or `/en-ca/`).
 - Budget at the ad set level. Audience: the club's saved audience if there is one; otherwise a 10–15 km radius around the club, ages 18–65.
 - Placements: Facebook and Instagram only. Turn off Audience Network, Messenger, Threads and WhatsApp.

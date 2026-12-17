@@ -22,7 +22,7 @@ These systems are built and licensed by Anytime Fitness, and they are how a fran
 1. **What is corporate running?** The Dashboard agent reads the dashboard (and corporate email) and writes the **campaign brief**.
 2. **Get the creatives.** The Digital Stack agent finds the campaign's creatives, localizes them for the club, downloads them into `~/Documents/Technikolor-AF/<club-id>/creatives/<campaign>/`, and records them in the brief.
 3. **Use them everywhere.** Every channel agent builds from the brief: the same offer, disclaimer, dates and landing page, the localized creatives, the club's language, and always the brand guide.
-4. **Keep the feed alive.** The Social agent turns the month's social media planning calendar (in the brief), the creatives and the club's own moments into a weekly feed plan, and publishes each post the owner approves.
+4. **Keep the feed alive.** The Social agent turns the month's social media planning calendar (in the brief), the creatives and the club's own moments into a weekly feed plan, and prepares each post the owner approves as a draft for the owner to schedule.
 
 ## The campaign brief
 - Call `brief_get` before you write copy, pick a creative, or build anything. Use its campaign offer and disclaimer word for word, its landing page URL, and its creatives.

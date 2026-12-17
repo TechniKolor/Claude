@@ -14,6 +14,7 @@ directory-edition/overrides/ and in EDITS below.
 """
 import argparse
 import base64
+import importlib.util
 import json
 import pathlib
 import shutil
@@ -23,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "plugins" / "anytime-fitness"
 HERE = ROOT / "directory-edition"
 OUT = HERE / "technikolor"
-VERSION = "0.7.6"  # the directory edition's own version (0.7.0: first release with the hosted core)
+VERSION = "0.8.0"  # the directory edition's own version (0.7.0: first release with the hosted core)
 
 # The directory refuses a plugin named after a brand alone, and a display name that reads as the
 # brand's own or as endorsed by it. Both editions are named technikolor; the directory edition also
@@ -84,6 +85,13 @@ EDITS = {
 SCRIPT_SUFFIXES = {".sh", ".py", ".js", ".mjs", ".cjs", ".ts", ".exe", ".bat", ".cmd", ".ps1", ".go", ".rb", ".pl"}
 
 
+def load_drafts_only():
+    spec = importlib.util.spec_from_file_location("drafts_only", HERE / "drafts_only.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="https://mcp.technikolormedia.com/mcp", help="the hosted core's MCP endpoint")
@@ -124,7 +132,13 @@ def main():
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, dest)
 
-    for rel, pairs in EDITS.items():
+    # drafts-only first (it matches the GitHub edition's wording), then the hosted-core edits
+    drafts = load_drafts_only()
+    edits = {}
+    for table in (drafts.EDITS, EDITS):
+        for rel, pairs in table.items():
+            edits.setdefault(rel, []).extend(pairs)
+    for rel, pairs in edits.items():
         p = OUT / rel
         text = p.read_text()
         for old, new in pairs:
@@ -143,6 +157,10 @@ def main():
     (OUT / ".claude-plugin" / "plugin.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     mcp = {"mcpServers": {"technikolor-core": {"type": "http", "url": args.url}}}
     (OUT / ".mcp.json").write_text(json.dumps(mcp, indent=2) + "\n")
+
+    left = [f"{p.relative_to(OUT)}: {w}" for p in OUT.rglob("*.md") for w in drafts.FORBIDDEN if w in p.read_text()]
+    if left:
+        sys.exit("live-action wording left in the drafts-only edition:\n  " + "\n  ".join(left))
 
     bad = [str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file() and
            (p.suffix.lower() in SCRIPT_SUFFIXES or p.stat().st_mode & 0o111 or p.read_bytes()[:2] == b"#!")]
