@@ -1,0 +1,307 @@
+{
+  "sample": true,
+  "club": {
+    "name": "Anytime Fitness The Grand",
+    "short": "The Grand",
+    "place": "Surrey, BC"
+  },
+  "updated": "2026-12-17T07:00:00",
+  "period": {
+    "label": "December 2026, to date",
+    "start": "2026-12-01",
+    "today": "2026-12-17",
+    "days_in_month": 31
+  },
+  "new_members": {
+    "from_ads": 23,
+    "goal": 30,
+    "meta": 15,
+    "google": 8,
+    "other_joins": 11,
+    "last_month_from_ads": 18
+  },
+  "funnel": [
+    {
+      "step": "Ad clicks",
+      "value": 3920
+    },
+    {
+      "step": "Leads",
+      "value": 212
+    },
+    {
+      "step": "Tours booked",
+      "value": 61
+    },
+    {
+      "step": "New members",
+      "value": 23
+    }
+  ],
+  "ads": {
+    "meta": {
+      "spend": 860,
+      "cap": 1500,
+      "leads": 148,
+      "max_daily": 140
+    },
+    "google": {
+      "spend": 380,
+      "cap": 800,
+      "leads": 64
+    },
+    "daily_leads": {
+      "meta": [
+        6,
+        7,
+        5,
+        9,
+        8,
+        11,
+        9,
+        7,
+        10,
+        12,
+        8,
+        9,
+        11,
+        10,
+        9,
+        8,
+        9
+      ],
+      "google": [
+        3,
+        4,
+        2,
+        5,
+        3,
+        4,
+        4,
+        3,
+        5,
+        4,
+        3,
+        4,
+        5,
+        4,
+        3,
+        4,
+        4
+      ]
+    }
+  },
+  "billing": {
+    "overdue_members": 14,
+    "overdue_amount": 2180,
+    "recovered_members": 5,
+    "recovered_amount": 940,
+    "contacted_waiting": 4,
+    "not_contacted": 5
+  },
+  "leads": {
+    "uncontacted": 6,
+    "tours_next_7_days": 12,
+    "tour_show_rate": 0.72,
+    "close_rate": 0.38
+  },
+  "social": [
+    {
+      "name": "Facebook",
+      "followers": 2840,
+      "change": 46,
+      "reach_label": "Reach, last 7 days",
+      "reach": 9200,
+      "weekly": [
+        6100,
+        6800,
+        7200,
+        6900,
+        7900,
+        8300,
+        8800,
+        9200
+      ]
+    },
+    {
+      "name": "Instagram",
+      "followers": 1960,
+      "change": 71,
+      "reach_label": "Reach, last 7 days",
+      "reach": 6450,
+      "weekly": [
+        3900,
+        4200,
+        4700,
+        5100,
+        5000,
+        5600,
+        6100,
+        6450
+      ]
+    },
+    {
+      "name": "YouTube",
+      "followers": 214,
+      "change": 5,
+      "reach_label": "Views, last 7 days",
+      "reach": 1120,
+      "weekly": [
+        640,
+        700,
+        820,
+        760,
+        900,
+        980,
+        1050,
+        1120
+      ]
+    },
+    {
+      "name": "Google",
+      "rating": 4.7,
+      "reviews": 128,
+      "unanswered": 2,
+      "calls": 38,
+      "directions": 64
+    }
+  ],
+  "corporate": {
+    "campaign": {
+      "name": "National holiday campaign",
+      "start": "2026-12-01",
+      "end": "2026-12-24",
+      "offer": "Local offer: Join for $1. Conditions apply."
+    },
+    "deadlines": [
+      {
+        "what": "January campaign creatives in Digital Stack",
+        "when": "2026-12-22"
+      },
+      {
+        "what": "Q1 local marketing plan due",
+        "when": "2027-01-05"
+      }
+    ],
+    "updates": [
+      {
+        "what": "New January campaign brief posted on the AF dashboard",
+        "when": "2026-12-15"
+      },
+      {
+        "what": "Holiday hours reminder for club websites",
+        "when": "2026-12-12"
+      },
+      {
+        "what": "Updated social media calendar for January",
+        "when": "2026-12-10"
+      }
+    ]
+  },
+  "approvals": [
+    {
+      "what": "Raise Meta daily budget $45 → $54 (Join for $1)",
+      "agent": "Meta Ads"
+    },
+    {
+      "what": "Payment reminder email to 5 overdue members",
+      "agent": "Club OS"
+    },
+    {
+      "what": "Reply to 2 new Google reviews",
+      "agent": "Business Profile"
+    }
+  ],
+  "sources": {
+    "ads": {
+      "from": "Meta Ads Manager · Google Ads",
+      "read_at": "2026-12-17T07:02:00"
+    },
+    "members": {
+      "from": "Club OS · ABC · counts only, no names",
+      "read_at": "2026-12-17T07:06:00"
+    },
+    "social": {
+      "from": "Facebook · Instagram · YouTube · Google",
+      "read_at": "2026-12-17T07:09:00"
+    },
+    "corporate": {
+      "from": "AF dashboard · Digital Stack",
+      "read_at": "2026-12-17T07:11:00"
+    }
+  },
+  "team": [
+    {
+      "name": "AF Dashboard",
+      "initials": "DB",
+      "color": "#440099",
+      "does": "Reads corporate updates and the national campaign, keeps the campaign brief.",
+      "last_run": "Today 7:11 a.m.",
+      "status": "done",
+      "status_label": "Done"
+    },
+    {
+      "name": "AF Digital Stack",
+      "initials": "DS",
+      "color": "#6E38D5",
+      "does": "Finds approved campaign creatives and localizes them for the club.",
+      "last_run": "Today 7:12 a.m.",
+      "status": "done",
+      "status_label": "Done"
+    },
+    {
+      "name": "AF Club OS",
+      "initials": "CO",
+      "color": "#0E9EA6",
+      "does": "Leads, tours and missed payments; drafts reminders for your OK.",
+      "last_run": "Today 7:06 a.m.",
+      "status": "waiting",
+      "status_label": "Needs your OK"
+    },
+    {
+      "name": "AF Meta Ads",
+      "initials": "MA",
+      "color": "#6E38D5",
+      "does": "Facebook and Instagram ads inside your monthly cap.",
+      "last_run": "Today 7:02 a.m.",
+      "status": "waiting",
+      "status_label": "Needs your OK"
+    },
+    {
+      "name": "AF Google Ads",
+      "initials": "GA",
+      "color": "#0E9EA6",
+      "does": "Search ads; blocks junk searches every week.",
+      "last_run": "Today 7:03 a.m.",
+      "status": "done",
+      "status_label": "Done"
+    },
+    {
+      "name": "AF YouTube",
+      "initials": "YT",
+      "color": "#E36A00",
+      "does": "Channel checks, uploads (private first) and comment replies.",
+      "last_run": "Today 7:08 a.m.",
+      "status": "done",
+      "status_label": "Done"
+    },
+    {
+      "name": "AF Business Profile",
+      "initials": "GB",
+      "color": "#0E9EA6",
+      "does": "Google rating, reviews and calls; drafts review replies.",
+      "last_run": "Today 7:09 a.m.",
+      "status": "waiting",
+      "status_label": "Needs your OK"
+    },
+    {
+      "name": "AF Social",
+      "initials": "SO",
+      "color": "#440099",
+      "does": "Weekly feed plan for Facebook, Instagram, Google and YouTube.",
+      "last_run": "Today 7:10 a.m.",
+      "status": "done",
+      "status_label": "Done"
+    }
+  ]
+}

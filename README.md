@@ -18,7 +18,10 @@ Eight agents, one per system in the Anytime Fitness ecosystem. Corporate sets th
 - **Social agent**: a weekly feed plan built from AF Canada's monthly social media calendar, the campaign brief and localized creatives, with on-brand captions; publishes each approved post to Facebook and Instagram (Meta Business Suite), Google Business Profile and YouTube Shorts; boosts and comment replies with approval; audits and optimizes every profile.
 - **Brand guide in every agent**: each club keeps a private brand pack (the AF brand guide and its rules) on its own computer, installed with `/brand-setup`. Every agent reads it before writing, and the core blocks off-brand copy (brand name, tagline, framework wording, never-use phrases, Instagram limits). The brand pack is never in this repository.
 - **Technikolor core**: an MCP server that enforces the club's rules in code. It applies monthly budget caps, daily change limits, banned wording and offer disclaimers. Nothing goes live without the owner's approval, unless the owner has turned on autopilot for that kind of change within set limits. Every action is logged.
-- **Commands**: `/club-setup`, `/brand-setup`, `/agent-folders`, `/club-briefing`, `/weekly-report`.
+![Club performance dashboard](plugins/anytime-fitness/dashboard/dashboard-preview.png)
+
+- **Club performance dashboard**: appears in the owner's Claude right after `/club-setup` (sample numbers until the first refresh). `/club-dashboard` builds a private page in the owner's Claude (styled like the Technikolor client portal and the AF brand guide) with new members from ads, the ad-to-member funnel, ads vs cap, missed payments (counts only), leads and tours, social, corporate and approvals, refreshed by the agents every morning.
+- **Commands**: `/club-setup`, `/brand-setup`, `/agent-folders`, `/club-dashboard`, `/club-briefing`, `/weekly-report`.
 
 `/agent-folders` gives each agent its own project folder in `~/Documents/Technikolor-AF/Agents/` (AF Dashboard, AF Digital Stack, AF Club OS, AF Meta Ads, AF Google Ads, AF YouTube, AF Google Business Profile, AF Social). Every session opened in a folder runs as that agent, so the eight show up by name on the left side of Claude.
 
@@ -59,6 +62,8 @@ Push with `git`, not GitHub's web upload. The web upload drops the executable bi
 
 ### Changes
 
+- **0.6.5**: The dashboard appears right after `/club-setup` (`/club-dashboard <club> preview`, sample numbers clearly marked until the first refresh); dashboard picture on the listing; the monthly goal is stored as `accounts.goal_new_members_from_ads`.
+- **0.6.4**: Club performance dashboard (`/club-dashboard`, `club-dashboard` skill, `dashboard/` page): the agents read their numbers read-only into `data.json`, the page is created privately in the owner's Claude and refreshed by replacing only `data.json`, with an optional 7:00 a.m. daily refresh. Sections an agent couldn't read show "Not read yet".
 - **0.6.3**: The Mac core ships as two smaller files (Apple silicon and Intel) with a tiny launcher that picks the right one, so every file is under the plugin directory's 5 MiB limit. Nothing changes for clubs.
 - **0.6.2**: Public name "Technikolormedia.com x Anytime Fitness CANADA", built with the written approval of Anytime Fitness Canada.
 - **0.6.1**: `/brand-setup` installs the brand pack from the club's private Google Drive folder (two small files; the PDF stays in Drive and agents view it there), plugin icon, license, and the sites the plugin works on declared for Claude's plugin directory.
