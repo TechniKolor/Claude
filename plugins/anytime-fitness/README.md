@@ -36,7 +36,7 @@ Corporate sets the campaign and the brand. These agents localize it for your clu
 1. Install the plugin and connect Claude in Chrome.
 2. Run `/club-setup` to set your club's budgets, limits, approver and accounts.
 3. Run `/brand-setup` with the private brand pack link Technikolor Media sends you.
-4. Run `/agent-folders`: the MCP appears on the left as one pinned entry, **Anytime Fitness MCP · Club Performance**, that opens on your dashboard, with all eight agents in a dropdown under it.
+4. Run `/agent-folders`: the MCP appears on the left as one pinned entry, **Anytime Fitness MCP · Club Performance**, that opens on your dashboard. Open it and say **set up my agents**, and all eight agents appear in a dropdown under it.
 5. Your dashboard appears in Claude as soon as `/club-setup` finishes, with sample numbers until the first refresh. Run `/club-dashboard` once your accounts are signed in, and say yes to the 7:00 a.m. daily refresh.
 6. Each morning, `/club-briefing` shows what the agents see and what needs your yes.
 

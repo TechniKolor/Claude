@@ -62,6 +62,7 @@ Push with `git`, not GitHub's web upload. The web upload drops the executable bi
 
 ### Changes
 
+- **0.9.0**: Version numbers line up: the GitHub edition moves to 0.9.0, ahead of the directory edition's 0.8.0, and both editions share one number from here on. The hub starts the eight agents when the owner says "set up my agents" in it (the app only allows that on the owner's own message); `/agent-folders` now pins the hub and tells the owner to do that.
 - **0.6.8**: One pinned entry: `/agent-folders` starts **Anytime Fitness MCP · Club Performance** (new `club-performance` agent, opens on the dashboard) and nests the eight agents under it as a dropdown. Club OS becomes **Club OS & ABC**: ABC (new `abc-portal` skill) is the read-only record of members and missed payments, Club OS does the follow-ups, and the dashboard's members and billing come from ABC. New `/monthly-review` for monthly check-ins (multi-club summary). `/club-setup` asks for the ABC portal and club number and handles multi-club owners.
 - **0.6.7**: The dashboard is visible from day one: `/agent-folders` adds an **AF Club Performance** folder on the left that opens the club's dashboard, every agent ends its reports with the dashboard link, and `/club-briefing` starts with it.
 
