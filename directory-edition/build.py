@@ -22,7 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "plugins" / "anytime-fitness"
 HERE = ROOT / "directory-edition"
 OUT = HERE / "anytime-fitness"
-VERSION = "0.7.2"  # the directory edition's own version (0.7.0: first release with the hosted core)
+VERSION = "0.7.3"  # the directory edition's own version (0.7.0: first release with the hosted core)
 
 # The directory refuses a plugin named after a brand alone, and a display name that reads as the
 # brand's own or as endorsed by it. The directory edition gets its own name; the GitHub edition keeps
@@ -40,7 +40,14 @@ DESCRIPTION = ("Technikolor Media's AI marketing team for Anytime Fitness franch
 PRIVACY_URL = "https://www.technikolormedia.com/privacy-policy/"
 
 # Only these come across: no core/, no programs or scripts.
-KEEP = ["agents", "commands", "skills", ".claude-plugin/icon.png", "LICENSE"]
+KEEP = ["agents", "commands", "skills", ".claude-plugin/icon.png", "LICENSE",
+        "dashboard/af-logo-white.png", "dashboard/dashboard-preview.png", "dashboard/sample-data.json"]
+
+# The directory accepts no .html, so the dashboard page travels as a fenced block in a skill file;
+# /club-dashboard writes it out as index.html before publishing (see the EDITS below).
+PAGE_SRC = "dashboard/index.html"
+PAGE_MD = "skills/club-dashboard/page.md"
+PAGE_FENCE = "````"
 
 # Exact text replacements for things that differ when the core is hosted. Each must match.
 EDITS = {
@@ -51,6 +58,14 @@ EDITS = {
     "LICENSE": [
         ("Built with the written approval of Anytime Fitness Canada. Anytime Fitness\nand related marks belong to their owners.",
          "Made by Technikolor Media, an independent agency; not made by Anytime Fitness.\nAnytime Fitness and related marks belong to their owners."),
+    ],
+    "commands/club-dashboard.md": [
+        ("Copy `index.html` and `af-logo-white.png` from this plugin's `dashboard/` folder (`${CLAUDE_PLUGIN_ROOT}/dashboard/`) into the same folder if they're missing or older than the plugin's.",
+         "Write the dashboard page into the same folder as `index.html`: it is the fenced `html` block in this plugin's `skills/club-dashboard/page.md` (`${CLAUDE_PLUGIN_ROOT}/skills/club-dashboard/page.md`), copied exactly, without the fence lines. Extract it with a shell command rather than retyping it, for example `awk '/^````html$/{f=1;next} /^````$/{f=0} f' \"${CLAUDE_PLUGIN_ROOT}/skills/club-dashboard/page.md\" > index.html`, and check the file starts with `<!DOCTYPE html>` and ends with `</html>`. Rewrite it on every run, so it matches this version of the plugin. Copy `af-logo-white.png` from this plugin's `dashboard/` folder (`${CLAUDE_PLUGIN_ROOT}/dashboard/`) if it's missing or older than the plugin's."),
+    ],
+    "skills/club-dashboard/SKILL.md": [
+        ("The page is `dashboard/index.html` in this plugin plus `af-logo-white.png`;",
+         "The page is the `html` block in this skill's `page.md` (written out as `index.html` by `/club-dashboard`) plus this plugin's `dashboard/af-logo-white.png`;"),
     ],
     "skills/af-ecosystem/SKILL.md": [
         ("| **Brand pack** (private, `~/Documents/Technikolor-AF/brand/`) |",
@@ -80,6 +95,15 @@ def main():
             shutil.copy2(src, OUT / rel)
     if not (OUT / "LICENSE").exists():
         shutil.copy2(ROOT / "LICENSE", OUT / "LICENSE")
+
+    page = (SRC / PAGE_SRC).read_text()
+    if PAGE_FENCE in page:
+        sys.exit(f"{PAGE_SRC} contains {PAGE_FENCE}; pick a longer fence")
+    (OUT / PAGE_MD).write_text(
+        "# Club dashboard page\n\n"
+        "Generated from the GitHub edition's `" + PAGE_SRC + "`; never edit by hand. `/club-dashboard` writes the block below,\n"
+        "exactly as it is and without the fence lines, to `index.html` next to the club's `data.json`.\n\n"
+        + PAGE_FENCE + "html\n" + page + ("" if page.endswith("\n") else "\n") + PAGE_FENCE + "\n")
 
     # overrides replace files of the same path
     for f in (HERE / "overrides").rglob("*"):

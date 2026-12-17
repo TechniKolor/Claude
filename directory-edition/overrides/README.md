@@ -12,7 +12,11 @@ Eight agents, one per system in the Anytime Fitness ecosystem, localize what cor
 - **Google Business Profile** (read-only): reviews and listing health; drafts replies.
 - **Social**: a weekly feed plan from AF Canada's social calendar, on-brand captions, and approved posts to Facebook, Instagram, Google Business Profile and YouTube Shorts.
 
-Commands: `/club-setup`, `/brand-setup`, `/agent-folders`, `/club-briefing`, `/weekly-report`.
+![Club performance dashboard](dashboard/dashboard-preview.png)
+
+- **Club performance dashboard**: a private page in the owner's Claude showing new members from ads against the monthly goal, the ad-to-member funnel, ad spend against the cap, missed payments (counts only), leads and tours, social and Google reviews, the national campaign and approvals waiting. `/club-dashboard` builds it read-only and can refresh it every morning; right after `/club-setup` it shows sample numbers until the first refresh.
+
+Commands: `/club-setup`, `/brand-setup`, `/agent-folders`, `/club-briefing`, `/club-dashboard`, `/weekly-report`.
 
 ## How it works
 
@@ -26,6 +30,7 @@ Every change that goes live, spends money or messages anyone goes through the **
 2. **Install the plugin** and connect it: when Claude asks you to connect `technikolor-core`, a Technikolor sign-in page opens. Type your club access code there yourself (never paste it into a chat).
 3. Start a new session and run `/club-setup`, then `/brand-setup <link>` with the private Google Drive link Technikolor Media shares with your club. The brand guide PDF stays in that Drive folder.
 4. Connect Claude in Chrome.
+5. Your dashboard appears in Claude as soon as `/club-setup` finishes, with sample numbers. Run `/club-dashboard` once your accounts are signed in, and say yes to the 7:00 a.m. daily refresh if you want it.
 
 Each club account is sealed off: one club's profiles, approvals, logs and brand pack are never visible to another.
 
@@ -51,6 +56,8 @@ Everything else happens in the owner's own signed-in accounts, through Claude in
 | Gmail or Outlook (the club's @anytimefitness.ca inbox) | Dashboard, Club OS, `/weekly-report` | Read management and member email; save drafts; send approved replies |
 | Club OS | Club OS | Read leads, tours and payments; send approved follow-ups and campaigns |
 | Anytime Fitness dashboard (`*.anytimefitness.com`), Digital Stack, SE Brands resource center | Dashboard, Digital Stack | Read corporate campaigns, resources and approved creatives; update the club website when approved |
+
+The dashboard's numbers (counts and totals only, never names) are saved in `~/Documents/Technikolor-AF/<club-id>/dashboard/` on the owner's computer and in a private page in the owner's own Claude account. They aren't sent to the Technikolor core, which keeps only the page's link.
 
 Member and lead details the agents see in Club OS or the inbox are used for the task at hand. At most a first name reaches the Technikolor core, in an approval request or the action log; phone numbers, emails, addresses, birthdays, payment and health details never do, and member lists are never exported. Each service's own privacy policy covers what it keeps.
 
