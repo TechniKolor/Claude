@@ -5,7 +5,7 @@ description: The club performance dashboard every Technikolor Anytime Fitness cl
 
 # The club performance dashboard
 
-One page in the owner's own Claude that shows the club's performance, styled like the Technikolor customer portal and the AF brand guide. The page is the `html` block in this skill's `page.md` (written out as `index.html` by `/club-dashboard`) plus this plugin's `dashboard/af-logo-white.png`; it reads its numbers from **`data.json`** next to it. The agents fill `data.json` by reading the club's own accounts in the club's Chrome profile. Nothing on the page is typed by hand.
+One page in the owner's own Claude that shows the club's performance, styled like the Technikolor customer portal and the AF brand guide. The page is the `html` block in this skill's `page.md` (written out as `index.html` by `/club-dashboard`, with the logo built in); it reads its numbers from **`data.json`** next to it. The agents fill `data.json` by reading the club's own accounts in the club's Chrome profile. Nothing on the page is typed by hand.
 
 ## Privacy (never break)
 - **Counts and totals only.** Never put a member's or lead's name, email, phone, address, agreement number, card details or a single member's balance in `data.json`, the page, a log or a report. "14 overdue, $2,180 total" is fine; "Jane owes $180" is not.
@@ -72,5 +72,5 @@ Dates are `YYYY-MM-DD`; times are local `YYYY-MM-DDTHH:MM:SS` with no time zone;
 `daily_leads` has one number per day from the 1st to today (same length for both channels). `funnel` steps are in that order. Agent colours: Violet `#440099`, Blurple `#6E38D5`, teal `#0E9EA6`, orange `#E36A00`. Copy on the page follows `af-brand`; the corporate text is quoted as corporate wrote it.
 
 ## Where the files live
-- Club folder: `~/Documents/Technikolor-AF/<club_id>/dashboard/` holds `data.json`, a copy of `index.html` and `af-logo-white.png` (so the owner can also open it offline), and `history/<YYYY-MM-DD>.json` (one copy a day, kept 13 months, for "last month" comparisons).
+- Club folder: `~/Documents/Technikolor-AF/<club_id>/dashboard/` holds `data.json`, a copy of `index.html` (so the owner can also open it offline), and `history/<YYYY-MM-DD>.json` (one copy a day, kept 13 months, for "last month" comparisons).
 - The published page: its link is saved in the club profile as `accounts.dashboard_url` (and its id as `accounts.dashboard_artifact`).

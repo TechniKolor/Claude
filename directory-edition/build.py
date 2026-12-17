@@ -13,6 +13,7 @@ and rebuild; never edit the output by hand. Hosted-only wording lives in
 directory-edition/overrides/ and in EDITS below.
 """
 import argparse
+import base64
 import json
 import pathlib
 import shutil
@@ -41,13 +42,16 @@ PRIVACY_URL = "https://www.technikolormedia.com/privacy-policy/"
 
 # Only these come across: no core/, no programs or scripts.
 KEEP = ["agents", "commands", "skills", ".claude-plugin/icon.png", "LICENSE",
-        "dashboard/af-logo-white.png", "dashboard/dashboard-preview.png", "dashboard/sample-data.json"]
+        "dashboard/dashboard-preview.png", "dashboard/sample-data.json"]
 
 # The directory accepts no .html, so the dashboard page travels as a fenced block in a skill file;
-# /club-dashboard writes it out as index.html before publishing (see the EDITS below).
+# /club-dashboard writes it out as index.html before publishing (see the EDITS below). The directory
+# also refuses commands and skills that name an image file, so the logo is embedded in the page as a
+# data URI and the PNG isn't shipped.
 PAGE_SRC = "dashboard/index.html"
 PAGE_MD = "skills/club-dashboard/page.md"
 PAGE_FENCE = "````"
+LOGO = "dashboard/af-logo-white.png"
 
 # Exact text replacements for things that differ when the core is hosted. Each must match.
 EDITS = {
@@ -61,11 +65,17 @@ EDITS = {
     ],
     "commands/club-dashboard.md": [
         ("Copy `index.html` and `af-logo-white.png` from this plugin's `dashboard/` folder (`${CLAUDE_PLUGIN_ROOT}/dashboard/`) into the same folder if they're missing or older than the plugin's.",
-         "Write the dashboard page into the same folder as `index.html`: it is the fenced `html` block in this plugin's `skills/club-dashboard/page.md` (`${CLAUDE_PLUGIN_ROOT}/skills/club-dashboard/page.md`), copied exactly, without the fence lines. Extract it with a shell command rather than retyping it, for example `awk '/^````html$/{f=1;next} /^````$/{f=0} f' \"${CLAUDE_PLUGIN_ROOT}/skills/club-dashboard/page.md\" > index.html`, and check the file starts with `<!DOCTYPE html>` and ends with `</html>`. Rewrite it on every run, so it matches this version of the plugin. Copy `af-logo-white.png` from this plugin's `dashboard/` folder (`${CLAUDE_PLUGIN_ROOT}/dashboard/`) if it's missing or older than the plugin's."),
+         "Write the dashboard page into the same folder as `index.html`: it is the fenced `html` block in this plugin's `skills/club-dashboard/page.md` (`${CLAUDE_PLUGIN_ROOT}/skills/club-dashboard/page.md`), copied exactly, without the fence lines. Extract it with a shell command rather than retyping it, for example `awk '/^````html$/{f=1;next} /^````$/{f=0} f' \"${CLAUDE_PLUGIN_ROOT}/skills/club-dashboard/page.md\" > index.html`, and check the file starts with `<!DOCTYPE html>` and ends with `</html>`. Rewrite it on every run, so it matches this version of the plugin. The logo is built into the page, so there is no image file to copy."),
+        ("publish a new private artifact from the three files (`index.html`, `af-logo-white.png`, `data.json`)",
+         "publish a new private artifact from the two files (`index.html`, `data.json`)"),
+        ("republish **only `data.json`** to it, so the page and logo stay as they are.",
+         "republish **only `data.json`** to it, so the page stays as it is."),
     ],
     "skills/club-dashboard/SKILL.md": [
         ("The page is `dashboard/index.html` in this plugin plus `af-logo-white.png`;",
-         "The page is the `html` block in this skill's `page.md` (written out as `index.html` by `/club-dashboard`) plus this plugin's `dashboard/af-logo-white.png`;"),
+         "The page is the `html` block in this skill's `page.md` (written out as `index.html` by `/club-dashboard`, with the logo built in);"),
+        ("holds `data.json`, a copy of `index.html` and `af-logo-white.png` (so the owner can also open it offline)",
+         "holds `data.json`, a copy of `index.html` (so the owner can also open it offline)"),
     ],
     "skills/af-ecosystem/SKILL.md": [
         ("| **Brand pack** (private, `~/Documents/Technikolor-AF/brand/`) |",
@@ -97,6 +107,10 @@ def main():
         shutil.copy2(ROOT / "LICENSE", OUT / "LICENSE")
 
     page = (SRC / PAGE_SRC).read_text()
+    logo_ref = 'src="' + pathlib.Path(LOGO).name + '"'
+    if page.count(logo_ref) != 1:
+        sys.exit(f"{PAGE_SRC}: expected exactly one {logo_ref}")
+    page = page.replace(logo_ref, 'src="data:image/png;base64,' + base64.b64encode((SRC / LOGO).read_bytes()).decode() + '"')
     if PAGE_FENCE in page:
         sys.exit(f"{PAGE_SRC} contains {PAGE_FENCE}; pick a longer fence")
     (OUT / PAGE_MD).write_text(
