@@ -2,7 +2,7 @@
 
 Claude plugins from [Technikolor Media](https://www.technikolormedia.com) for Anytime Fitness franchisees in Canada.
 
-## Anytime Fitness marketing team (`anytime-fitness`) — early preview
+## Anytime Fitness marketing team (`technikolor`) — early preview
 
 AI agents that run a club's local marketing from Claude, working in the owner's own signed-in Chrome:
 
@@ -31,16 +31,16 @@ More to come: the daily optimizer.
 
 ```
 /plugin marketplace add TechniKolor/Claude
-/plugin install anytime-fitness@technikolor-media
+/plugin install technikolor@technikolor-media
 ```
 
 Then start a new session and run `/club-setup`, then `/brand-setup <link>` with the private Google Drive link Technikolor Media shares with your club. Only two small rule files are installed; the full brand guide PDF stays in that Drive folder and agents view it there. You need Claude in Chrome connected, and you sign in to each service yourself. The agents never handle passwords or two-factor codes.
 
 Nothing else to install: the core ships as a small self-contained program for macOS 13 or later (Apple silicon and Intel) and Windows 10 or later. You don't need Python or Node.
 
-**Updating from 0.2.x:** run `/plugin marketplace update technikolor-media`, then `/plugin uninstall anytime-fitness@technikolor-media` and `/plugin install anytime-fitness@technikolor-media`, and start a new session. Club profiles, approvals and logs in `~/.technikolor-af/` carry over as they are.
+**Updating from 0.6.5 or earlier:** the plugin is now called `technikolor` (it was `anytime-fitness`). Run `/plugin marketplace update technikolor-media`, then `/plugin uninstall anytime-fitness@technikolor-media` and `/plugin install technikolor@technikolor-media`, start a new session, and run `/agent-folders` again so the agent folders use the new name. Club profiles, approvals and logs in `~/.technikolor-af/` carry over as they are.
 
-To check the core is running, type `/mcp` in a session: `plugin:anytime-fitness:technikolor-core` should show as connected.
+To check the core is running, type `/mcp` in a session: `plugin:technikolor:technikolor-core` should show as connected.
 
 ### Development
 
