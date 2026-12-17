@@ -27,7 +27,7 @@ Set up the eight agent folders for club `$ARGUMENTS`. If no club is given, call 
    Default club: `<club-id>`. If the owner names another club, use that one.
    Reports and site notes go in ~/Documents/Technikolor-AF/<club-id>/.
    ```
-   If a `CLAUDE.md` already exists, keep the owner's text and only update the `Default club:` line (add it if missing).
+   If a `CLAUDE.md` already exists, keep the owner's text and only update the `Default club:` line (add it if missing) and the `Every session here runs as` line.
 
 4. **Show them on the left side.**
    - **In the Claude desktop app** (the `start_session` tool is available): for each folder, start one session there with the folder as `cwd`, `initiation` "user_asked", `context` "fresh", titled with the agent's name (e.g. "Google Ads"). Brief: "Introduce yourself in three lines as <club name>'s <Agent name> agent: what you do, and what needs the owner's yes. Call `club_get` for `<club-id>` to confirm you can reach the club's profile. Don't open Chrome yet." The app may ask the owner to trust each folder. Each session then shows under its folder's name; the owner picks one to talk to that agent.

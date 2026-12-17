@@ -23,13 +23,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "plugins" / "anytime-fitness"
 HERE = ROOT / "directory-edition"
 OUT = HERE / "anytime-fitness"
-VERSION = "0.7.4"  # the directory edition's own version (0.7.0: first release with the hosted core)
+VERSION = "0.7.5"  # the directory edition's own version (0.7.0: first release with the hosted core)
 
 # The directory refuses a plugin named after a brand alone, and a display name that reads as the
-# brand's own or as endorsed by it. The directory edition gets its own name; the GitHub edition keeps
-# "anytime-fitness". Agents and skills are addressed as <plugin name>:<agent>, so those references
-# are rewritten too.
-SRC_NAME = "anytime-fitness"
+# brand's own or as endorsed by it. Both editions are named technikolor; the directory edition also
+# gets its own description.
 NAME = "technikolor"
 DISPLAY_NAME = "Technikolor"
 DESCRIPTION = ("Technikolor Media's AI marketing team for Anytime Fitness franchise clubs in Canada. "
@@ -134,12 +132,6 @@ def main():
                 sys.exit(f"{rel}: expected exactly one match for edit starting {old[:50]!r}")
             text = text.replace(old, new)
         p.write_text(text)
-
-    # <plugin>:<agent> references follow the directory edition's name
-    for f in OUT.rglob("*.md"):
-        text = f.read_text()
-        if SRC_NAME + ":" in text:
-            f.write_text(text.replace(SRC_NAME + ":", NAME + ":"))
 
     manifest = json.loads((SRC / ".claude-plugin" / "plugin.json").read_text())
     manifest.pop("network", None)
