@@ -19,6 +19,9 @@ Corporate sets the campaign and the brand. These agents localize it for your clu
 
 - **Club performance dashboard**: a private page in your Claude, styled like the Technikolor client portal, showing new members from ads against your goal, the ad-to-member funnel, ad spend against your cap, missed payments (counts only), leads and tours, social and Google reviews, the national campaign and approvals waiting. `/club-dashboard` builds it; it can refresh every morning.
 
+- **Club OS & ABC**: reads ABC, where your membership agreements and payments are logged (current members, joins, cancellations, missed payments), and follows up in Club OS with payment reminders and lead follow-ups you approve. ABC is never changed.
+- **Club Performance**: your home base. Shows the dashboard, compares clubs for multi-club owners, and `/monthly-review` builds the monthly check-in report.
+
 ## Built-in safeguards
 
 - **You approve everything.** Nothing goes live, spends money or messages anyone without your yes, unless you turn on autopilot for a specific kind of change within limits you set.
@@ -33,7 +36,7 @@ Corporate sets the campaign and the brand. These agents localize it for your clu
 1. Install the plugin and connect Claude in Chrome.
 2. Run `/club-setup` to set your club's budgets, limits, approver and accounts.
 3. Run `/brand-setup` with the private brand pack link Technikolor Media sends you.
-4. Run `/agent-folders` to give each agent its own project on the left side of Claude, plus an **AF Club Performance** folder that opens your dashboard.
+4. Run `/agent-folders`: the MCP appears on the left as one pinned entry, **Anytime Fitness MCP · Club Performance**, that opens on your dashboard, with all eight agents in a dropdown under it.
 5. Your dashboard appears in Claude as soon as `/club-setup` finishes, with sample numbers until the first refresh. Run `/club-dashboard` once your accounts are signed in, and say yes to the 7:00 a.m. daily refresh.
 6. Each morning, `/club-briefing` shows what the agents see and what needs your yes.
 

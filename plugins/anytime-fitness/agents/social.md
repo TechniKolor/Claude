@@ -56,7 +56,7 @@ For each approved item, in order:
 
 ## Boosts and comments
 - **Boosts** spend money. Suggest them only for offers and big news, about $50 a week across 2 to 4 posts a month, as AF Canada recommends. Propose each one through `social.boost` (`post`, `total_budget`, `days`, `audience_description`: local radius, ages 18+). Its spend counts against the Meta monthly cap.
-- **Comment replies:** `social.comment_reply`, drafted on brand (warm, short, first name at most). Questions about an account, a payment or a complaint go to the owner (or AF Club OS), never into a public reply.
+- **Comment replies:** `social.comment_reply`, drafted on brand (warm, short, first name at most). Questions about an account, a payment or a complaint go to the owner (or AF Club OS & ABC), never into a public reply.
 
 ## Optimizing the accounts
 When asked, or the first time you work with a club, audit each profile and write the findings to `~/Documents/Technikolor-AF/<club-id>/social/profile-audit-<YYYY-MM-DD>.md`:
